@@ -292,6 +292,18 @@ select.input {
 .snag__top .input { flex: 1 1 auto; min-width: 0; }
 .snag__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .snag__meta .label { margin-bottom: 6px; font-size: 10px; }
+.snag--safety { border-left: 4px solid #B3261E; }
+.opt3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+.opt3 button { font-family: var(--face); font-size: 12px; font-weight: 700; padding: 10px 6px; border: 1px solid var(--hairline); border-radius: 14px; background: #fff; color: var(--ink-l); cursor: pointer; }
+.opt3 button.on { background: var(--forest-deep); border-color: var(--forest-deep); color: #fff; }
+.opt3 button.on.safety { background: #B3261E; border-color: #B3261E; }
+.opt2 + .input, .field .opt2 { margin-top: 0; }
+.stopband { border-left: 4px solid #B3261E; background: #fbe9e7; border-radius: 10px; padding: 14px 16px; margin: 0 0 14px; }
+.stopband .focal { color: #B3261E; }
+.safetyband { border-left: 4px solid #B3261E; background: #fbe9e7; border-radius: 10px; padding: 14px 16px; margin: 0 0 18px; }
+.safetyband .label { color: #B3261E; }
+.safetyband li { margin: 6px 0 0 18px; font-weight: 700; color: #16261C; }
+.shot__why { margin-top: 8px; font-size: 13px; padding: 10px 12px; }
 .snag__kill {
   font-family: var(--face); font-size: 18px; color: var(--dead); background: #fff;
   border: 1px solid var(--hairline); border-radius: 50%; width: 46px; height: 46px; flex: 0 0 46px;
@@ -628,6 +640,30 @@ body.m-customer.c-signed .after-sign { display: block; }
     </div>
   </section>
 
+  <!-- ================= DELIVERY AND SITE (Millie's brief, section 8) ================= -->
+  <section class="sec" id="b-site" data-mode="builder">
+    <div class="sec__head">
+      <div class="sec__num">&#128666;</div>
+      <div><p class="kicker">Delivery and site</p><h2>Getting it <span>in place</span></h2></div>
+    </div>
+    <div class="stopband" id="stop-banner" style="display:none;"></div>
+    <div class="card">
+      <div id="site"></div>
+    </div>
+    <div class="card">
+      <p class="label">Cannot safely carry on?</p>
+      <p class="prose">If the installation cannot safely go ahead today, record why. The office is told straight away, by task and by email.</p>
+      <button class="btn btn--ghost btn--sm" id="stop-open" type="button">Installation cannot safely proceed</button>
+      <div id="stop-form" style="display:none; margin-top:16px;">
+        <p class="label">Why not</p>
+        <div class="opt2" id="stop-reasons"></div>
+        <div class="field" style="margin-top:14px;"><p class="label">What happened</p><textarea class="input" id="stop-note" rows="3" placeholder="What stopped it, and what is needed to carry on"></textarea></div>
+        <button class="btn" id="btn-stop" type="button" style="width:100%;">Stop and tell the office</button>
+        <div class="status" id="stop-status"><p></p></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= PAYMENT AND RELEASE (office only, read only here) ================= -->
   <section class="sec" id="b-pay" data-mode="builder">
     <div class="sec__head">
@@ -675,7 +711,7 @@ body.m-customer.c-signed .after-sign { display: block; }
       <div><p class="kicker">Snags and notes</p><h2>Anything <span>outstanding</span></h2></div>
     </div>
     <div class="card">
-      <p class="prose">Leave this empty for a clean handover. Every snag needs someone to own it and a date to fix it by, so the reminder loop can chase it.</p>
+      <p class="prose">Leave this empty for a clean handover. Every snag needs an owner and how much it matters. A fix-by date is optional. Anything that affects safety needs a restriction on use, which the customer sees.</p>
       <div id="snags"></div>
       <button class="btn btn--ghost btn--sm" id="add-snag" type="button">Add a snag</button>
     </div>
@@ -784,12 +820,12 @@ body.m-customer.c-signed .after-sign { display: block; }
   <section class="dark bleed" data-mode="customer" style="margin-top:0;">
     <div class="inner">
       <p class="kicker">Where you are right now</p>
-      <h3>The last step: <span>built at yours</span></h3>
+      <h3 id="journey-h">The last step: <span>built at yours</span></h3>
       <div class="journey">
         <div class="journey__cell"><div class="journey__disc">&#128176;</div><div class="journey__lab">Deposit</div></div>
         <div class="journey__cell"><div class="journey__disc">&#128221;</div><div class="journey__lab">Spec call</div></div>
         <div class="journey__cell"><div class="journey__disc">&#128296;</div><div class="journey__lab">In build</div></div>
-        <div class="journey__cell on"><div class="journey__disc">&#127968;</div><div class="journey__lab">Built at yours</div></div>
+        <div class="journey__cell on"><div class="journey__disc">&#127968;</div><div class="journey__lab" id="journey-last">Built at yours</div></div>
       </div>
     </div>
   </section>
@@ -880,21 +916,11 @@ body.m-customer.c-signed .after-sign { display: block; }
       <div><p class="kicker">Your thoughts</p><h2>How did we <span>do</span>?</h2></div>
     </div>
     <div class="card">
-      <p class="label">Your rating</p>
+      <p class="label">Your rating (optional, only seen by our team)</p>
       <div class="stars" id="stars"></div>
       <p class="label">In your own words</p>
       <textarea class="input" id="t-text" rows="3" placeholder="What did you think of the build and the team?"></textarea>
       <label class="tickline"><input type="checkbox" id="t-share"><span>Happy for Barrel Sauna UK to share this, with my first name only.</span></label>
-    </div>
-    <div class="card">
-      <p class="label">Leave a review</p>
-      <p class="prose">If you are happy with your build, a review helps other families find us. We copy your words above so you can paste them straight in.</p>
-      <div class="incentive" id="review-incentive"></div>
-      <div class="review__btns">
-        <a class="btn" id="rv-google" href="#" target="_blank" rel="noopener">Review us on Google</a>
-        <a class="btn btn--ghost" id="rv-trustpilot" href="#" target="_blank" rel="noopener">Review us on Trustpilot</a>
-      </div>
-      <p class="note" id="review-note"></p>
     </div>
   </section>
 
@@ -982,17 +1008,12 @@ var VIDEO_MAX_SECONDS = 20.5;
 var VIDEO_MAX_BYTES = 24 * 1024 * 1024;
 var PHOTO_LONG_SIDE = 2000;
 
-/* Review links. GOOGLE_REVIEW_URL is a placeholder: swap in the Google Business
-   Profile "Get more reviews" link (g.page/r/...) when you have it. */
-var GOOGLE_REVIEW_URL = 'https://www.google.com/search?q=barrel+sauna+uk+reviews#lrd=0x486e037b22af3203:0x4f5ca840ef4e374e,1,,,,';
-var TRUSTPILOT_URL = 'https://uk.trustpilot.com/review/www.barrelsaunauk.co.uk';
 
 /* Figures still to agree. Leave empty and nothing shows on the page.
-   REVIEW_INCENTIVE and REFERRAL_REWARD: the approved sentence.
-   WARRANTY_YEARS: years of cover per product key, e.g. 'barrel-sauna': 2 */
-var REVIEW_INCENTIVE = '';
+   REFERRAL_REWARD: the approved sentence.
+   There is deliberately no warranty period setting: cover differs by part and is set out in the
+   warranty terms (Millie's brief, section 14). The start date is the recorded delivery or install date. */
 var REFERRAL_REWARD = '';
-var WARRANTY_YEARS = {};
 
 /* Customer documents. Only ever paste the FINAL approved customer version here.
    While url is empty the Read button stays hidden, so a draft can never reach a customer.
@@ -1168,6 +1189,10 @@ function shotsFor(key) {
   var out = [];
   function add(id, label, o, req, extra) { out.push(Object.assign({ id: id, label: label, o: o, req: req }, extra || {})); }
 
+  if (custLift()) {
+    add('lift-before', 'Before the lift, every side', 'land', true, { g: 'Customer-arranged lift' });
+    add('lift-after', 'After the lift, on the ground or base', 'land', true);
+  }
   add('before', 'Before: the site on arrival', 'land', true, { g: 'Outside, landscape' });
   if (door) {
     add('front-closed', 'Front, straight on, door closed', 'land', true);
@@ -1176,7 +1201,8 @@ function shotsFor(key) {
     add('front', 'Front, straight on', 'land', true);
   }
   add('side-angle', 'Down the side at an angle, full length', 'land', true);
-  add('side-straight', 'Straight side view', 'land', true, { skip: 'Not possible on this site' });
+  add('side-straight', 'Straight side view', 'land', true);
+  add('side-other', 'The other side, full length', 'land', true);
   add('back', 'Back wall, full, nothing cropped', 'land', true);
   add('wide', 'Wide shot in the garden', 'land', true);
 
@@ -1193,13 +1219,23 @@ function shotsFor(key) {
     add('taps', 'Taps and shower head', 'port', true, g2);
   } else {
     add('inside', 'Inside, benches and backrest', 'port', true, g2);
-    if (key !== 'changing-room') add('heater', key === 'shepherds-hut' ? 'Stove close-up' : 'Heater or stove close-up', 'port', true);
+    if (key !== 'changing-room') add('heater', key === 'shepherds-hut' ? 'Stove close-up, with guard and flue' : 'Heater or stove, with guard and flue', 'port', true);
     if (key === 'sauna-hot-tub-combo') add('tub-stove', 'Hot tub stove and flue', 'port', true);
     if (key === 'shepherds-hut') add('fitout', 'Inside fit-out, kitchen and bed', 'port', true);
+    add('roof', 'Roof finish close-up', 'port', true);
+  }
+  if (door) {
+    add('hinges', 'Door hinges and latch', 'port', true);
+    add('windows', 'Windows and glazing', 'port', true);
+  }
+  if (state.addons && state.addons.solar) {
+    add('solar-panel', 'Solar panel', 'port', true);
+    add('solar-kit', 'Solar controller and battery', 'port', true);
   }
   add('base', 'Base and feet, sitting level', 'port', true);
   add('clean', 'Site left clean', 'port', true);
   if (key === 'mobile-trailer') add('coupling', 'Coupling and lights', 'port', true);
+  add('damage', 'Any damage that was already on site', 'port', false);
 
   add('video', 'Walkaround video of the finished build, about 20 seconds, phone upright', 'vid', true);
   return out;
@@ -1238,7 +1274,11 @@ function blank() {
     opt: { shape: '', heater: '', tubHeat: '', control: '', shower: '' },
     addons: {},
     ntReason: {},
-    spec: { loaded: false, source: null, lines: [] }
+    spec: { loaded: false, source: null, lines: [] },
+    site: { incl: {}, unloadBy: '', arrangedBy: '', controlledBy: '', contractor: '', point: '',
+            condBefore: '', condBeforeNote: '', condAfter: '', condAfterNote: '', incident: '', incidentNote: '', positionedBy: '',
+            access: '', accessNote: '', base: '', baseNote: '', position: '', positionNote: '' },
+    stop: { reason: '', note: '', sent: false, at: '' }
   };
 }
 var state = blank();
@@ -1273,8 +1313,7 @@ function checkinDate() {
   return d;
 }
 function warrantyText() {
-  var y = WARRANTY_YEARS[$('f-product').value];
-  return y ? y + ' year' + (y === 1 ? '' : 's') + ' of cover from today.' : 'Your cover is set out in your warranty document.';
+  return 'From the delivery or installation date above. What is covered, and for how long, depends on each part and is set out in your warranty terms.';
 }
 function renderCover() {
   $('w-start').textContent = longDate(handoverDate());
@@ -1320,7 +1359,12 @@ function dbClear() { return dbDo('readwrite', function(s){ return s.clear(); });
    sending, sent, failed, skip
    ========================================================= */
 var DONE_ST = ['saved', 'sending', 'sent', 'failed', 'skip'];
-function shotDone(id) { var p = state.photos[id]; return !!(p && DONE_ST.indexOf(p.status) > -1); }
+function shotDone(id) {
+  var p = state.photos[id];
+  if (!p) return false;
+  if (p.status === 'skip') return !!(p.reason || '').trim();
+  return DONE_ST.indexOf(p.status) > -1;
+}
 function uploadReady() { return UPLOAD_URL.indexOf('PASTE_') !== 0; }
 function folderName() {
   var n = $('f-name').value.trim();
@@ -1338,7 +1382,7 @@ function stText(id) {
     case 'sending': return 'Sending to GHL...';
     case 'sent': return 'Saved to GHL';
     case 'failed': return 'Not sent yet, will retry';
-    case 'skip': return 'Marked not possible on this site';
+    case 'skip': return (p.reason || '').trim() ? 'Could not be taken' : 'Could not be taken. Say why below.';
   }
   return '';
 }
@@ -1360,7 +1404,12 @@ function tileHTML(s) {
   var tap = s.o === 'land' ? 'Phone sideways, tap to take' : s.o === 'vid' ? 'Tap to record' : 'Tap to take';
   var accept = s.o === 'vid' ? 'video/*' : 'image/*';
   var tag = s.req ? '<em>Required</em>' : '<em>Optional</em>';
-  var skip = s.skip ? '<button type="button" class="shot__skip" data-skipshot="' + s.id + '">' + esc(s.skip) + '</button>' : '';
+  var skip = '';
+  if (s.req) {
+    if (p.status === 'skip') skip = '<input class="input shot__why" type="text" data-skipwhy="' + s.id + '" value="' + esc(p.reason || '') + '" placeholder="Why not? (required)">' +
+      '<button type="button" class="shot__skip" data-skipshot="' + s.id + '">Take it after all</button>';
+    else if (!shotDone(s.id)) skip = '<button type="button" class="shot__skip" data-skipshot="' + s.id + '">Can\'t take this</button>';
+  }
   return '<div class="' + cls.join(' ') + '" data-shot="' + s.id + '">' +
     '<label class="shot__frame"' + bg + '>' +
       '<input type="file" accept="' + accept + '" capture="environment" data-cap="' + s.id + '">' +
@@ -1388,6 +1437,7 @@ function renderShots() {
     if (open) html += '</div>';
     box.innerHTML = html;
   }
+  state.snags.forEach(function(sn){ if (sn.id) snagShot(sn); });
   $('cust-shot').innerHTML = tileHTML(CUST_SHOT);
   renderPhotoCount();
 }
@@ -1577,8 +1627,15 @@ document.addEventListener('click', function(e){
   var id = b.dataset.skipshot;
   var p = state.photos[id];
   if (p && p.status === 'skip') { delete state.photos[id]; }
-  else { state.photos[id] = { status: 'skip' }; dbDel(id).catch(function(){}); delete THUMBS[id]; }
+  else { state.photos[id] = { status: 'skip', reason: '' }; dbDel(id).catch(function(){}); delete THUMBS[id]; }
   updateTile(id); refresh(); save();
+  var w = document.querySelector('[data-skipwhy="' + id + '"]'); if (w) w.focus();
+});
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if (!t.matches('input[data-skipwhy]')) return;
+  var p = state.photos[t.dataset.skipwhy];
+  if (p && p.status === 'skip') { p.reason = t.value; renderPhotoCount(); refresh(); save(); }
 });
 
 /* =========================================================
@@ -1747,14 +1804,15 @@ $('go-customer').addEventListener('click', function(){ state.builderLocked = tru
    ========================================================= */
 function allSet(obj) { var k = Object.keys(obj); return k.length > 0 && k.every(function(x){ return obj[x]; }); }
 function signed(id) { return !!(pads[id] && pads[id].isSigned()); }
-function jobOk() { return !!($('f-name').value.trim() && $('f-order').value.trim()); }
+function jobOk() { return !!($('f-name').value.trim() && $('f-order').value.trim() && $('f-date').value); }
 function specOk() { return state.spec.lines.every(function(l){ return l.v; }); }
-function builderDone() { return jobOk() && specOk() && allSet(state.checks) && photosDone() && signed('sig-builder'); }
+function builderDone() { return jobOk() && siteOk() && specOk() && allSet(state.checks) && photosDone() && signed('sig-builder'); }
 
 function stepList() {
   if (mode === 'builder') {
     return [
       { id: 'b-job', l: 'Job', done: jobOk() },
+      { id: 'b-site', l: 'Site', done: siteOk() },
       { id: 'b-checks', l: 'Checks', done: allSet(state.checks) },
       { id: 'b-snags', l: 'Snags', done: allSet(state.checks) },
       { id: 'b-photos', l: 'Photos', done: photosDone() },
@@ -1768,7 +1826,7 @@ function stepList() {
     { id: 'c-walk', l: 'Walk', done: allSet(state.walkthrough) },
     { id: 'c-photos', l: 'Photos', done: !!state.media },
     { id: 'c-sign', l: 'Sign', done: cs },
-    { id: 'c-review', l: 'Review', done: cs && (state.testimonial.rating > 0 || state.review.google || state.review.trustpilot) },
+    { id: 'c-review', l: 'Rating', done: cs && (state.testimonial.rating > 0 || !!state.testimonial.text.trim()) },
     { id: 'c-finish', l: 'Copy', done: !!state.finished.emailed }
   ];
 }
@@ -1939,7 +1997,7 @@ document.addEventListener('click', function(e){
   var o = e.target.closest('button[data-opt]');
   if (o) { state.opt[o.dataset.opt] = state.opt[o.dataset.opt] === o.dataset.ov ? '' : o.dataset.ov; renderPopts(); renderChecks(); syncCheckSnags(); renderSnags(); save(); return; }
   var a = e.target.closest('button[data-addon]');
-  if (a) { state.addons[a.dataset.addon] = !state.addons[a.dataset.addon]; renderPopts(); renderChecks(); syncCheckSnags(); renderSnags(); save(); }
+  if (a) { state.addons[a.dataset.addon] = !state.addons[a.dataset.addon]; renderPopts(); renderChecks(); syncCheckSnags(); renderSnags(); renderShots(); refresh(); save(); }
 });
 
 /* Guess details from the estimate lines, only where nothing has been chosen yet */
@@ -2012,8 +2070,11 @@ function renderOutstanding() {
   var fails = Object.keys(state.checks).filter(function(k){ return state.checks[k] === 'fail' && !state.snags.some(function(s){ return s.specRef === 'c:' + k; }); });
   var snags = cleanSnags();
   var box = $('outstanding');
+  var safe = snags.filter(function(s){ return s.impact === 'safety'; });
+  var band = safe.length ? '<div class="safetyband"><p class="label">Safety: please read</p><p class="focal" style="margin:0;">Until we have put these right:</p><ul>' +
+    safe.map(function(s){ return '<li>' + esc((s.restriction || s.text).trim()) + '</li>'; }).join('') + '</ul></div>' : '';
   if (!fails.length && !snags.length) {
-    box.innerHTML = '<div class="panel panel--clean"><p class="label">Nothing outstanding</p><p class="focal">Nothing was recorded as needing action. Anything not tested or awaiting your electrician is listed below.</p></div>';
+    box.innerHTML = band + '<div class="panel panel--clean"><p class="label">Nothing outstanding</p><p class="focal">Nothing was recorded as needing action. Anything not tested or awaiting your electrician is listed below.</p></div>';
     return;
   }
   var n = fails.length + snags.length;
@@ -2021,7 +2082,7 @@ function renderOutstanding() {
     var when = s.due ? '<span class="when">To be sorted by ' + esc(longDate(parseIso(s.due))) + '</span>' : '';
     return '<li>' + esc(s.text.trim()) + when + '</li>';
   }));
-  box.innerHTML =
+  box.innerHTML = band +
     '<div class="panel"><p class="label">Still to sort</p><p class="focal">' + n + ' item' + (n === 1 ? '' : 's') + ' outstanding</p></div>' +
     '<ul class="out">' + items.join('') + '</ul>' +
     '<p class="fine" style="margin-top:14px;">We will be in touch to arrange these. Nothing here stops you using your build unless we have told you otherwise.</p>';
@@ -2063,18 +2124,44 @@ document.addEventListener('change', function(e){
 /* =========================================================
    SNAGS
    ========================================================= */
+var IMPACT = [['safety', 'Affects safety'], ['operation', 'Affects use'], ['cosmetic', 'Cosmetic']];
+var IMPACT_LABEL = { safety: 'Affects safety', operation: 'Affects use', cosmetic: 'Cosmetic' };
+function snagShot(sn) { var sh = { id: 'snag-' + sn.id, label: 'Photo of this snag', o: 'port', req: false }; SHOT_INDEX[sh.id] = sh; return sh; }
 function renderSnags() {
-  $('snags').innerHTML = state.snags.map(function(s, i){
-    return '<div class="snag">' +
-      '<div class="snag__top"><input class="input" type="text" data-snag="' + i + '" data-k="text" value="' + esc(s.text) + '" placeholder="What needs sorting"><button class="snag__kill" type="button" data-kill="' + i + '">&times;</button></div>' +
+  var prods = allProductNames();
+  $('snags').innerHTML = state.snags.map(function(sn, i){
+    if (!sn.id) sn.id = 'sn' + Date.now().toString(36) + i;
+    var imp = sn.impact || '';
+    var prodSel = '<select class="input" data-snag="' + i + '" data-k="product"><option value="">Pick the product</option>' +
+      prods.map(function(p){ return '<option' + (sn.product === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select>';
+    var impBtns = '<div class="opt3">' + IMPACT.map(function(x){
+      return '<button type="button" data-snagimp="' + i + '" data-iv="' + x[0] + '" class="' + (imp === x[0] ? 'on' + (x[0] === 'safety' ? ' safety' : '') : '') + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+    var restr = imp === 'safety'
+      ? '<div class="field" style="margin-top:10px;"><p class="label" style="color:#B3261E;">Restriction on use, shown to the customer</p><input class="input" type="text" data-snag="' + i + '" data-k="restriction" value="' + esc(sn.restriction || '') + '" placeholder="e.g. Do not light the stove until the flue is refitted"></div>'
+      : '';
+    return '<div class="snag' + (imp === 'safety' ? ' snag--safety' : '') + '">' +
+      '<div class="snag__top"><input class="input" type="text" data-snag="' + i + '" data-k="text" value="' + esc(sn.text) + '" placeholder="What needs sorting"><button class="snag__kill" type="button" data-kill="' + i + '">&times;</button></div>' +
+      impBtns +
       '<div class="snag__meta">' +
-        '<div><p class="label">Who owns it</p><input class="input" list="owners" type="text" data-snag="' + i + '" data-k="owner" value="' + esc(s.owner) + '" placeholder="Name or team"></div>' +
-        '<div><p class="label">Fix by</p><input class="input" type="date" data-snag="' + i + '" data-k="due" value="' + esc(s.due) + '"></div>' +
-      '</div></div>';
+        '<div><p class="label">Product</p>' + prodSel + '</div>' +
+        '<div><p class="label">Who owns it</p><input class="input" list="owners" type="text" data-snag="' + i + '" data-k="owner" value="' + esc(sn.owner || '') + '" placeholder="Name or team"></div>' +
+        '<div><p class="label">Next action</p><input class="input" type="text" data-snag="' + i + '" data-k="next" value="' + esc(sn.next || '') + '" placeholder="What happens next"></div>' +
+        '<div><p class="label">Fix by (optional)</p><input class="input" type="date" data-snag="' + i + '" data-k="due" value="' + esc(sn.due || '') + '"></div>' +
+      '</div>' + restr +
+      '<div class="shots" style="grid-template-columns:minmax(0,220px); margin-top:12px;">' + tileHTML(snagShot(sn)) + '</div>' +
+    '</div>';
   }).join('');
 }
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button[data-snagimp]');
+  if (!b) return;
+  var sn = state.snags[+b.dataset.snagimp];
+  sn.impact = sn.impact === b.dataset.iv ? '' : b.dataset.iv;
+  renderSnags(); refresh(); save();
+});
 $('add-snag').addEventListener('click', function(){
-  state.snags.push({ text: '', owner: '', due: '' });
+  state.snags.push({ id: 'sn' + Date.now().toString(36), text: '', owner: '', due: '', impact: '', product: '', next: '', restriction: '' });
   renderSnags(); save();
   var inputs = document.querySelectorAll('input[data-k="text"]');
   if (inputs.length) inputs[inputs.length - 1].focus();
@@ -2085,13 +2172,14 @@ document.addEventListener('input', function(e){
 });
 document.addEventListener('change', function(e){
   var t = e.target;
-  if (t.matches('input[data-snag]')) { state.snags[+t.dataset.snag][t.dataset.k] = t.value; save(); }
+  if (t.matches('input[data-snag], select[data-snag]')) { state.snags[+t.dataset.snag][t.dataset.k] = t.value; refresh(); save(); }
 });
 document.addEventListener('click', function(e){
   var b = e.target.closest('button[data-kill]');
   if (!b) return;
-  state.snags.splice(+b.dataset.kill, 1);
-  renderSnags(); save();
+  var gone = state.snags.splice(+b.dataset.kill, 1)[0];
+  if (gone && gone.id && state.photos['snag-' + gone.id]) { delete state.photos['snag-' + gone.id]; dbDel('snag-' + gone.id).catch(function(){}); delete THUMBS['snag-' + gone.id]; }
+  renderSnags(); renderPhotoCount(); save();
 });
 
 /* =========================================================
@@ -2127,32 +2215,14 @@ $('stars').addEventListener('click', function(e){
   state.testimonial.rating = state.testimonial.rating === v ? 0 : v;
   renderStars(); refresh(); save();
 });
-$('t-text').addEventListener('input', function(){ state.testimonial.text = this.value; save(); });
+$('t-text').addEventListener('input', function(){ state.testimonial.text = this.value; refresh(); save(); });
 $('t-share').addEventListener('change', function(){ state.testimonial.share = this.checked; save(); });
 
-function copyWords() {
-  var txt = state.testimonial.text.trim();
-  if (!txt) { $('review-note').textContent = 'Thank you.'; return; }
-  var ok = function(){ $('review-note').textContent = 'Your words are copied. Just paste them in.'; };
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(ok, function(){}); }
-  } catch (e) {}
-}
+/* Section 17: no review links at handover. The office asks for Google and Trustpilot reviews at the follow-up. */
 function initReview() {
-  $('rv-google').href = GOOGLE_REVIEW_URL;
-  $('rv-trustpilot').href = TRUSTPILOT_URL;
-  if (REVIEW_INCENTIVE) { $('review-incentive').textContent = REVIEW_INCENTIVE; $('review-incentive').classList.add('show'); }
   if (REFERRAL_REWARD) { $('refer-reward').textContent = REFERRAL_REWARD; $('refer-reward').classList.add('show'); }
-  $('rv-google').addEventListener('click', function(){ state.review.google = true; copyWords(); refresh(); save(); });
-  $('rv-trustpilot').addEventListener('click', function(){ state.review.trustpilot = true; copyWords(); refresh(); save(); });
 }
-function reviewSummary() {
-  var r = state.review;
-  if (r.google && r.trustpilot) return 'Opened Google and Trustpilot';
-  if (r.google) return 'Opened Google';
-  if (r.trustpilot) return 'Opened Trustpilot';
-  return 'Links shown, not opened';
-}
+function reviewSummary() { return 'Not asked at handover. The office asks for a review at the follow-up.'; }
 
 /* =========================================================
    REFERRAL
@@ -2326,11 +2396,166 @@ var JOB_SUGGEST = [];
 
 function renderDelivery() {
   document.querySelectorAll('#delivery button').forEach(function(b){ b.classList.toggle('on', b.dataset.del === state.delivery); });
+  renderJourney();
 }
 $('delivery').addEventListener('click', function(e){
   var b = e.target.closest('button[data-del]'); if (!b) return;
   state.delivery = state.delivery === b.dataset.del ? '' : b.dataset.del;
-  renderDelivery(); refresh(); save();
+  renderDelivery(); renderSite(); renderShots(); refresh(); save();
+});
+function renderJourney() {
+  var w = state.delivery === 'assembled' ? 'Delivered to yours' : 'Built at yours';
+  $('journey-last').textContent = w;
+  $('journey-h').innerHTML = 'The last step: <span>' + w.toLowerCase() + '</span>';
+}
+
+/* =========================================================
+   DELIVERY AND SITE (Millie's brief, section 8)
+   Records what was agreed and what happened. It never declares who is liable for damage.
+   ========================================================= */
+var SITE_Q = [
+  { k: 'access', l: 'Site access', o: [['ok', 'Clear'], ['restricted', 'Restricted']], note: 'restricted', np: 'What was restricted' },
+  { k: 'base', l: 'Base', o: [['ok', 'Suitable and level'], ['not', 'Not suitable']], note: 'not', np: 'What is wrong with the base' },
+  { k: 'position', l: 'Positioned as agreed', o: [['yes', 'Yes'], ['no', 'No']], note: 'no', np: 'Where it is and why' }
+];
+var LIFT_Q = [
+  { k: 'condBefore', l: 'Condition before the lift', o: [['good', 'No damage seen'], ['dmg', 'Damage seen']], note: 'dmg', np: 'Describe the damage, and add it as a snag with a photo' },
+  { k: 'condAfter', l: 'Condition after the lift', o: [['good', 'No damage seen'], ['dmg', 'Damage seen']], note: 'dmg', np: 'Describe the damage, and add it as a snag with a photo' },
+  { k: 'incident', l: 'Anything happen during the lift?', o: [['no', 'No incident'], ['yes', 'Yes, an incident']], note: 'yes', np: 'What happened' },
+  { k: 'positionedBy', l: 'Who positioned it on the base', o: [['ours', 'Our team'], ['cust', 'Customer or their contractor']] }
+];
+var LIFT_TXT = [['arrangedBy', 'Who arranged the lift'], ['controlledBy', 'Who controlled the lift'], ['contractor', 'Lifting contractor or company'], ['point', 'Agreed delivery point']];
+var INCL = [['unload', 'Unloading'], ['crane', 'Crane or HIAB'], ['position', 'Positioning on the base'], ['install', 'Installation']];
+var STOP_REASONS = ['Access', 'Ground or base', 'Weather', 'Lifting not available', 'Power or services', 'Something else'];
+
+function custLift() { return state.delivery === 'assembled' && state.site && state.site.unloadBy === 'cust'; }
+function qHTML(q) {
+  var v = state.site[q.k] || '';
+  var h = '<div class="field"><p class="label">' + esc(q.l) + '</p><div class="opt2">' + q.o.map(function(o){
+    return '<button type="button" data-site="' + q.k + '" data-sv="' + o[0] + '"' + (v === o[0] ? ' class="on"' : '') + '>' + esc(o[1]) + '</button>';
+  }).join('') + '</div>';
+  if (q.note && v === q.note) h += '<textarea class="input" rows="2" data-sitenote="' + q.k + 'Note" placeholder="' + esc(q.np) + '" style="margin-top:8px;">' + esc(state.site[q.k + 'Note'] || '') + '</textarea>';
+  return h + '</div>';
+}
+function renderSite() {
+  var h = '';
+  if (state.delivery === 'assembled') {
+    h += '<div class="field"><p class="label">What the order includes</p><div class="opt2">' + INCL.map(function(i){
+      return '<button type="button" data-incl="' + i[0] + '"' + (state.site.incl[i[0]] ? ' class="on"' : '') + '>' + esc(i[1]) + '</button>';
+    }).join('') + '</div></div>';
+    h += qHTML({ k: 'unloadBy', l: 'Who unloaded it', o: [['ours', 'Our team'], ['cust', 'Customer-arranged']] });
+    if (custLift()) {
+      h += '<p class="prose" style="margin:4px 0 12px;">Record what happened. The photo step now asks for shots before and after the lift.</p>';
+      h += '<div class="grid">' + LIFT_TXT.map(function(t){
+        return '<div class="field"><p class="label">' + esc(t[1]) + '</p><input class="input" type="text" data-sitetxt="' + t[0] + '" value="' + esc(state.site[t[0]] || '') + '"></div>';
+      }).join('') + '</div>';
+      h += LIFT_Q.map(qHTML).join('');
+    }
+  } else if (!state.delivery) {
+    h += '<p class="prose" style="margin:0 0 14px;">Pick the delivery method in step 1 first.</p>';
+  }
+  h += SITE_Q.map(qHTML).join('');
+  $('site').innerHTML = h;
+  renderStop();
+}
+$('site').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-site]');
+  if (b) {
+    var k = b.dataset.site;
+    state.site[k] = state.site[k] === b.dataset.sv ? '' : b.dataset.sv;
+    renderSite(); if (k === 'unloadBy') renderShots(); refresh(); save();
+    return;
+  }
+  var i = e.target.closest('button[data-incl]');
+  if (i) { state.site.incl[i.dataset.incl] = !state.site.incl[i.dataset.incl]; renderSite(); save(); }
+});
+$('site').addEventListener('input', function(e){
+  var t = e.target;
+  if (t.dataset.sitenote) { state.site[t.dataset.sitenote] = t.value; refresh(); save(); }
+  else if (t.dataset.sitetxt) { state.site[t.dataset.sitetxt] = t.value; refresh(); save(); }
+});
+function siteQuestions() { return (custLift() ? LIFT_Q : []).concat(SITE_Q); }
+function siteMissing() {
+  var m = [], st = state.site;
+  if (state.delivery === 'assembled') {
+    if (!st.unloadBy) m.push('who unloaded it');
+    if (custLift() && !(st.controlledBy || '').trim()) m.push('who controlled the lift');
+  }
+  siteQuestions().forEach(function(q){
+    if (!st[q.k]) m.push(q.l.toLowerCase());
+    else if (q.note && st[q.k] === q.note && !(st[q.k + 'Note'] || '').trim()) m.push('a note on ' + q.l.toLowerCase());
+  });
+  return m;
+}
+function siteOk() { return !!state.delivery && !siteMissing().length; }
+function ansLine(q) {
+  var v = state.site[q.k], o = q.o.find(function(x){ return x[0] === v; });
+  var t = q.l + ': ' + (o ? o[1] : 'not recorded');
+  var n = (state.site[q.k + 'Note'] || '').trim();
+  return n ? t + ' (' + n + ')' : t;
+}
+function siteLines() {
+  var st = state.site, out = [];
+  if (state.delivery === 'assembled') {
+    var inc = INCL.filter(function(i){ return st.incl[i[0]]; }).map(function(i){ return i[1]; });
+    out.push('Order includes: ' + (inc.length ? inc.join(', ') : 'none recorded'));
+    out.push('Unloaded by: ' + (st.unloadBy === 'cust' ? 'Customer-arranged' : st.unloadBy === 'ours' ? 'Our team' : 'not recorded'));
+    if (custLift()) {
+      LIFT_TXT.forEach(function(t){ out.push(t[1] + ': ' + ((st[t[0]] || '').trim() || 'not recorded')); });
+      LIFT_Q.forEach(function(q){ out.push(ansLine(q)); });
+    }
+  }
+  if (state.delivery) SITE_Q.forEach(function(q){ out.push(ansLine(q)); });
+  if (state.stop.sent) out.push('Installation stopped: ' + state.stop.reason + (state.stop.note ? ' (' + state.stop.note + ')' : '') + ', office told ' + stamp(state.stop.at));
+  return out;
+}
+
+/* Installation cannot safely proceed: record why and tell the office (task, tag, email) */
+function stopStatus(msg, kind) {
+  var el = $('stop-status');
+  el.className = 'status' + (kind ? ' status--' + kind : '');
+  el.querySelector('p').textContent = msg;
+}
+function renderStop() {
+  var st = state.stop;
+  var band = $('stop-banner');
+  band.style.display = st.sent ? 'block' : 'none';
+  if (st.sent) band.innerHTML = '<p class="label">Installation stopped</p><p class="focal">' + esc(st.reason) + (st.note ? ': ' + esc(st.note) : '') + '</p><p class="fine">The office was told on ' + esc(stamp(st.at)) + '.</p>';
+  $('stop-reasons').innerHTML = STOP_REASONS.map(function(r){ return '<button type="button" data-stop="' + esc(r) + '"' + (st.reason === r ? ' class="on"' : '') + '>' + esc(r) + '</button>'; }).join('');
+  $('stop-note').value = st.note || '';
+  $('stop-note').disabled = !!st.sent;
+  $('btn-stop').style.display = st.sent ? 'none' : 'block';
+  if (st.sent) { $('stop-form').style.display = 'block'; $('stop-open').style.display = 'none'; }
+}
+$('stop-open').addEventListener('click', function(){
+  var f = $('stop-form'); f.style.display = f.style.display === 'none' ? 'block' : 'none';
+});
+$('stop-reasons').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-stop]');
+  if (!b || state.stop.sent) return;
+  state.stop.reason = state.stop.reason === b.dataset.stop ? '' : b.dataset.stop;
+  renderStop(); save();
+});
+$('stop-note').addEventListener('input', function(){ if (!state.stop.sent) { state.stop.note = this.value; save(); } });
+$('btn-stop').addEventListener('click', function(){
+  var st = state.stop;
+  if (!st.reason) { stopStatus('Pick a reason first.', 'bad'); return; }
+  if (!(st.note || '').trim()) { stopStatus('Say what happened, so the office can sort it.', 'bad'); return; }
+  if (!CONTACT_ID && !$('f-email').value.trim() && !$('f-phone').value.trim()) { stopStatus('Open this job from the GHL link first, so the office knows which customer it is.', 'bad'); return; }
+  if (!webhookReady()) { stopStatus('Not connected to GHL. Phone the office.', 'bad'); return; }
+  var btn = $('btn-stop'); btn.disabled = true;
+  stopStatus('Telling the office...', 'wait');
+  var at = new Date().toISOString();
+  var d = collect();
+  var body = payload(d, 'installation_stopped', '', { stop_reason: st.reason, stop_note: st.note.trim(), stopped_at: at });
+  postWebhook(body).then(function(){
+    st.sent = true; st.at = at;
+    renderStop(); refresh(); save();
+    stopStatus('The office has been told, by task and by email.', 'ok');
+  }).catch(function(err){
+    btn.disabled = false;
+    stopStatus('Could not reach GHL (' + (err && err.message ? err.message : 'no signal') + '). Try again when you have signal, or phone the office.', 'bad');
+  });
 });
 
 function guessProduct(text) {
@@ -2503,6 +2728,9 @@ function validate() {
   var missing = [];
   if (!$('f-name').value.trim()) missing.push('customer name');
   if (!$('f-order').value.trim()) missing.push('order number');
+  if (!$('f-date').value) missing.push('delivery or installation date');
+  if (!state.delivery) missing.push('delivery method');
+  siteMissing().forEach(function(m){ missing.push(m); });
   var sp = state.spec.lines.filter(function(l){ return !l.v; }).length;
   if (sp) missing.push(sp + ' specification line' + (sp > 1 ? 's' : ''));
   var pm = poptsMissing();
@@ -2513,8 +2741,8 @@ function validate() {
   if (ntr) missing.push('a reason for ' + ntr + ' check' + (ntr > 1 ? 's' : '') + ' not tested');
   var b = Object.keys(state.walkthrough).filter(function(k){ return !state.walkthrough[k]; }).length;
   if (b) missing.push(b + ' walkthrough item' + (b > 1 ? 's' : ''));
-  var noOwner = cleanSnags().filter(function(s){ return !s.owner.trim() || !s.due; }).length;
-  if (noOwner) missing.push('an owner and fix-by date on ' + noOwner + ' snag' + (noOwner > 1 ? 's' : ''));
+  var snagGap = cleanSnags().filter(function(s){ return !(s.owner || '').trim() || !s.impact || (s.impact === 'safety' && !(s.restriction || '').trim()); }).length;
+  if (snagGap) missing.push('an owner, impact and any safety restriction on ' + snagGap + ' snag' + (snagGap > 1 ? 's' : ''));
   var noShots = requiredShots().filter(function(s){ return !shotDone(s.id); }).length;
   if (noShots) missing.push(noShots + ' required photo' + (noShots > 1 ? 's' : ''));
   if (!signed('sig-builder')) missing.push('builder signature');
@@ -2530,7 +2758,11 @@ function allProductNames() {
 }
 
 function collect() {
-  var snags = cleanSnags().map(function(s){ return { text: s.text.trim(), owner: s.owner.trim(), due: s.due }; });
+  var snags = cleanSnags().map(function(s){
+    var ph = state.photos['snag-' + s.id] || {};
+    return { text: s.text.trim(), owner: (s.owner || '').trim(), due: s.due || '', product: s.product || '', impact: s.impact || '',
+             next: (s.next || '').trim(), restriction: s.impact === 'safety' ? (s.restriction || '').trim() : '', photo: ph.url || '' };
+  });
   var fails = Object.keys(state.checks).filter(function(k){ return state.checks[k] === 'fail'; });
   var failsOnly = fails.filter(function(k){ return !state.snags.some(function(s){ return s.specRef === 'c:' + k; }); });
   var key = $('f-product').value;
@@ -2551,9 +2783,9 @@ function collect() {
     spec: state.spec.lines.map(function(l){ return { text: (l.label ? l.label + ': ' : '') + l.value, v: l.v }; }),
     specSource: state.spec.source ? 'Estimate ' + state.spec.source.reference + (state.spec.source.issued ? ', issued ' + ukDate(state.spec.source.issued) : '') : 'Entered by the builder',
     builder: $('f-builder').value.trim(), notes: $('f-notes').value.trim(),
-    snags: snags, fails: fails,
+    snags: snags, fails: fails, safety: snags.filter(function(x){ return x.impact === 'safety'; }), site: siteLines(),
     status: (snags.length || fails.length) ? 'Snagged' : 'Clean',
-    warrantyStart: isoOf(handoverDate()), warrantyYears: WARRANTY_YEARS[key] || '',
+    warrantyStart: isoOf(handoverDate()),
     checkin: isoOf(checkinDate()),
     media: state.media,
     custShare: state.custShare,
@@ -2695,6 +2927,12 @@ function makePDF(d) {
   full('Payment', payLine());
   y += 3;
 
+  if (d.site.length) {
+    section('Delivery and site');
+    d.site.forEach(function(l){ para(l); });
+    y += 3;
+  }
+
   /* outcome */
   room(26);
   doc.setFillColor.apply(doc, C.panel); doc.rect(PG.m, y, CW, 20, 'F');
@@ -2707,7 +2945,7 @@ function makePDF(d) {
   y += 28;
 
   section('Warranty and aftercare');
-  pair('Warranty starts', ukDate(d.warrantyStart), 'Cover', d.warrantyYears ? d.warrantyYears + ' years' : 'As per warranty document');
+  pair('Warranty starts', ukDate(d.warrantyStart), 'Cover', 'As set out in the warranty terms');
   pair('First check-in', ukDate(d.checkin), 'Photo and video consent', d.media === 'yes' ? 'Yes' : 'No');
   y += 2;
 
@@ -2752,8 +2990,11 @@ function makePDF(d) {
       doc.text(lines, PG.m + 7, y + 3.4);
       y += lines.length * 5;
       doc.setFontSize(8); doc.setTextColor.apply(doc, C.sub);
-      doc.text('Owner: ' + (s.owner || '-') + '    Fix by: ' + (s.due ? ukDate(s.due) : '-'), PG.m + 7, y + 3);
-      y += 7;
+      doc.text((IMPACT_LABEL[s.impact] || '-') + (s.product ? '    ' + s.product : '') + '    Owner: ' + (s.owner || '-') + '    Fix by: ' + (s.due ? ukDate(s.due) : 'no date'), PG.m + 7, y + 3);
+      y += 5;
+      if (s.next) { doc.text('Next action: ' + s.next, PG.m + 7, y + 3); y += 5; }
+      if (s.restriction) { doc.setTextColor(179, 38, 30); doc.text('Restriction on use: ' + s.restriction, PG.m + 7, y + 3); doc.setTextColor.apply(doc, C.sub); y += 5; }
+      y += 2;
     });
   } else {
     para('No snags recorded. Clean handover.', C.sub);
@@ -2842,12 +3083,15 @@ function payload(d, event, pdfUrl, extra) {
     spec_check: d.spec.map(function(l){ return l.text + ': ' + (l.v === 'ok' ? 'Matches' : l.v === 'bad' ? 'Missing or wrong' : 'Not checked'); }).join(' | '),
     handover_date: d.date, handover_date_long: longDate(parseIso(d.date) || new Date()),
     handover_builder: d.builder, handover_status: d.status,
-    handover_snags: d.snags.length ? d.snags.map(function(s){ return s.text + ' (owner: ' + (s.owner || '-') + ', fix by: ' + (s.due || '-') + ')'; }).join(' | ') : 'None',
+    handover_snags: d.snags.length ? d.snags.map(function(s){ return s.text + ' (' + (IMPACT_LABEL[s.impact] || '-') + (s.product ? ', ' + s.product : '') + ', owner: ' + (s.owner || '-') + (s.next ? ', next: ' + s.next : '') + ', fix by: ' + (s.due || 'no date') + ')'; }).join(' | ') : 'None',
+    safety_restriction: d.safety.length ? 'Yes' : 'No',
+    handover_safety_restrictions: d.safety.map(function(s){ return s.restriction; }).join(' | '),
+    site_summary: d.site.join(' | '),
     handover_snag_count: d.snags.length,
     handover_snag_next_due: d.snags.map(function(s){ return s.due; }).filter(Boolean).sort()[0] || '',
     handover_failed_checks: d.fails.length ? d.fails.join(' | ') : 'None',
     handover_notes: d.notes, handover_pdf_filename: filename(d), handover_pdf_url: pdfUrl || '',
-    warranty_start: d.warrantyStart, warranty_start_long: longDate(parseIso(d.warrantyStart)), warranty_years: d.warrantyYears,
+    warranty_start: d.warrantyStart, warranty_start_long: longDate(parseIso(d.warrantyStart)),
     first_checkin_date: d.checkin, first_checkin_long: longDate(parseIso(d.checkin)),
     media_consent: d.media,
     customer_photo_share: d.custShare,
@@ -2855,9 +3099,9 @@ function payload(d, event, pdfUrl, extra) {
     photos_taken: Object.keys(state.photos).filter(function(k){ return shotDone(k) && state.photos[k].status !== 'skip'; }).length,
     photos_in_ghl: Object.keys(state.photos).filter(function(k){ return state.photos[k].status === 'sent'; }).length,
     photo_links: Object.keys(state.photos).filter(function(k){ return state.photos[k].url; }).map(function(k){ return k + ': ' + state.photos[k].url; }).join(' | '),
-    shots_not_possible: Object.keys(state.photos).filter(function(k){ return state.photos[k].status === 'skip'; }).join(', '),
+    shots_not_possible: Object.keys(state.photos).filter(function(k){ return state.photos[k].status === 'skip'; }).map(function(k){ return (SHOT_INDEX[k] ? SHOT_INDEX[k].label : k) + ' (' + (state.photos[k].reason || 'no reason given') + ')'; }).join(' | '),
     testimonial_rating: d.rating, testimonial_text: d.words, testimonial_share_ok: d.shareOk,
-    review_google_opened: !!state.review.google, review_trustpilot_opened: !!state.review.trustpilot, review_summary: d.review,
+    review_summary: d.review,
     referral_name: d.refName, referral_phone: d.refPhone, referral_consent: d.refOk,
     builder_signed_at: d.signedB, customer_signed_at: d.signedC,
     company_legal_name: 'Thermal Living Limited, trading as Barrel Sauna UK',
@@ -2976,7 +3220,7 @@ function queueUpdate() {
   $(id).addEventListener('change', queueUpdate);
   $(id).addEventListener('input', queueUpdate);
 });
-['stars', 'cust-choice', 'media-choice', 'rv-google', 'rv-trustpilot'].forEach(function(id){
+['stars', 'cust-choice', 'media-choice'].forEach(function(id){
   $(id).addEventListener('click', queueUpdate);
 });
 document.addEventListener('visibilitychange', function(){
@@ -2999,6 +3243,9 @@ function builderMissing() {
   var missing = [];
   if (!$('f-name').value.trim()) missing.push('customer name');
   if (!$('f-order').value.trim()) missing.push('order number');
+  if (!$('f-date').value) missing.push('delivery or installation date');
+  if (!state.delivery) missing.push('delivery method');
+  siteMissing().forEach(function(m){ missing.push(m); });
   var sp = state.spec.lines.filter(function(l){ return !l.v; }).length;
   if (sp) missing.push(sp + ' specification line' + (sp > 1 ? 's' : ''));
   var pm = poptsMissing();
@@ -3007,8 +3254,8 @@ function builderMissing() {
   if (a) missing.push(a + ' build check' + (a > 1 ? 's' : ''));
   var ntr = Object.keys(state.checks).filter(function(k){ return state.checks[k] === 'nt' && !(state.ntReason[k] || '').trim(); }).length;
   if (ntr) missing.push('a reason for ' + ntr + ' check' + (ntr > 1 ? 's' : '') + ' not tested');
-  var noOwner = cleanSnags().filter(function(s){ return !s.owner.trim() || !s.due; }).length;
-  if (noOwner) missing.push('an owner and fix-by date on ' + noOwner + ' snag' + (noOwner > 1 ? 's' : ''));
+  var snagGap = cleanSnags().filter(function(s){ return !(s.owner || '').trim() || !s.impact || (s.impact === 'safety' && !(s.restriction || '').trim()); }).length;
+  if (snagGap) missing.push('an owner, impact and any safety restriction on ' + snagGap + ' snag' + (snagGap > 1 ? 's' : ''));
   var noShots = requiredShots().filter(function(s){ return !shotDone(s.id); }).length;
   if (noShots) missing.push(noShots + ' required photo' + (noShots > 1 ? 's' : ''));
   if (!signed('sig-builder')) missing.push('builder signature');
@@ -3163,6 +3410,7 @@ if (!OTHER_JOB) loadThumbs().then(function(){ renderShots(); refresh(); pump(); 
 renderPay();
 checkPayment();
 renderDelivery();
+renderSite();
 renderXprods();
 renderSpec();
 fetchJob();
