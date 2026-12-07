@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
-<!-- v18: test fixes 1 to 10 -->
+<!-- v19: Save and submit my side, video upload fix -->
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -566,6 +566,19 @@ body.m-customer.c-signed .after-sign { display: block; }
 }
 
 /* ================= MILLIE STYLE LAYER (v15) ================= */
+.bmiss { display: none; border-left: 3px solid var(--honey); background: var(--tint-l); padding: 14px 16px; margin: 14px 0 0; }
+.bmiss.show { display: block; }
+.bmiss p { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--kick); }
+.bmiss ul { margin: 0; padding-left: 18px; }
+.bmiss li { font-size: 14px; line-height: 1.6; color: var(--ink); }
+.bmiss li a { color: var(--forest-deep); font-weight: 700; }
+.bdone { display: none; align-items: center; gap: 14px; background: #e6efe7; border-left: 3px solid var(--mid); padding: 16px 18px; margin: 14px 0 0; }
+.bdone.show { display: flex; }
+.bdone.wait { background: var(--tint-l); border-left-color: var(--honey); }
+.bdone__tick { flex: 0 0 40px; height: 40px; border-radius: 50%; background: var(--mid); color: #fff; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.bdone.wait .bdone__tick { background: var(--honey); }
+.bdone__h { margin: 0; font-size: 16px; font-weight: 700; color: var(--ground); }
+.bdone__p { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-l); line-height: 1.5; }
 .savedband { display: none; border-left: 3px solid var(--mid); background: #e6efe7; padding: 14px 16px; margin: 18px 0 0; }
 .savedband.show { display: block; }
 .savedband.wait { border-left-color: var(--honey); background: var(--tint-l); }
@@ -890,13 +903,17 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
         <p class="fine">Builder, signing on behalf of Thermal Living Limited, trading as Barrel Sauna UK</p>
         <button class="btn btn--ghost btn--sm" data-clear="sig-builder" type="button">Clear</button>
       </div>
+      <button class="btn" id="btn-bready" type="button" style="width:100%; margin-top:18px;">Save and submit my side</button>
+      <div class="bmiss" id="bmiss"></div>
     </div>
+
+    <div class="bdone" id="bdone"><span class="bdone__tick">&#10003;</span><div><p class="bdone__h" id="bdone-h">Your side is saved</p><p class="bdone__p" id="bdone-p"></p></div></div>
 
     <div class="dark handoff" id="handoff">
       <div class="inner">
-        <p class="kicker">Builder side sorted</p>
-        <h3>Walk them round, then <span>hand over</span> the phone</h3>
-        <p style="margin-bottom:22px;">The customer side opens with everything you have just checked.</p>
+        <p class="kicker">Your side is done</p>
+        <h3>Pass the phone to the <span>customer</span> now</h3>
+        <p style="margin-bottom:22px;">Walk them round first. Their side opens with everything you have just checked.</p>
         <button class="btn" id="go-customer" type="button">Open the customer walkthrough</button>
       </div>
     </div>
@@ -1145,6 +1162,8 @@ var UPLOAD_KEY = (function(){ try { return (new URLSearchParams(window.location.
 /* Video limits. GHL takes up to 25MB per file; bigger clips are shrunk on the phone. */
 var VIDEO_MAX_SECONDS = 20.5;
 var VIDEO_MAX_BYTES = 24 * 1024 * 1024;
+/* Clips over this are shrunk on the phone first: smaller files get through on site signal */
+var VIDEO_SHRINK_OVER = 10 * 1024 * 1024;
 var PHOTO_LONG_SIDE = 2000;
 
 
@@ -1520,6 +1539,7 @@ function blank() {
             access: '', accessNote: '', base: '', baseNote: '', position: '', positionNote: '' },
     stop: { reason: '', note: '', sent: false, at: '' },
     finishRequested: false,
+    builderReady: { sent: false, at: '', local: false },
     signer: { name: '', comments: '' }
   };
 }
@@ -1826,9 +1846,12 @@ function handleVideo(id, file) {
     }
     setNote('Preparing your clip...');
     return grabFrame(v).then(function(thumb){
-      var go = file.size <= VIDEO_MAX_BYTES
+      var go = file.size <= VIDEO_SHRINK_OVER
         ? Promise.resolve(file)
-        : shrinkVideo(v, function(pc){ setNote('Preparing your clip... ' + pc + '%'); });
+        : shrinkVideo(v, function(pc){ setNote('Preparing your clip... ' + pc + '%'); }).catch(function(err){
+            if (file.size <= VIDEO_MAX_BYTES) return file;
+            throw err;
+          });
       return go.then(function(blob){
         URL.revokeObjectURL(url);
         if (blob.size > VIDEO_MAX_BYTES) throw new Error('Clip still too big after shrinking');
@@ -1911,9 +1934,13 @@ function pump() {
     var OK = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'video/mp4', 'video/quicktime', 'video/webm'];
     var type = (rec.blob.type || rec.type || '').toLowerCase().split(';')[0];
     if (OK.indexOf(type) === -1) type = ext === 'webm' ? 'video/webm' : ext === 'mp4' ? 'video/mp4' : 'image/jpeg';
-    var body = rec.blob.type === type ? rec.blob : new Blob([rec.blob], { type: type });
-    fd.append('file', body, folderName() + ' - ' + next + '.' + ext);
-    return fetch(UPLOAD_URL, { method: 'POST', body: fd }).then(function(r){
+    /* iPhones can send a large file kept on the phone half-empty. Read it all first, then send a fresh copy. */
+    var read = rec.blob.arrayBuffer ? rec.blob.arrayBuffer() : new Response(rec.blob).arrayBuffer();
+    return read.then(function(buf){
+      if (!buf || !buf.byteLength) { var e0 = new Error('the file on this phone is empty'); e0.refused = true; throw e0; }
+      fd.append('file', new Blob([buf], { type: type }), folderName() + ' - ' + next + '.' + ext);
+      return fetch(UPLOAD_URL, { method: 'POST', body: fd });
+    }).then(function(r){
       return r.json().catch(function(){ return { ok: false, error: 'HTTP ' + r.status }; }).then(function(j){
         if (!r.ok && r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429) { var e = new Error((j && j.error) || ('HTTP ' + r.status)); e.refused = true; throw e; }
         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -2073,7 +2100,7 @@ function stepList() {
       { id: 'b-checks', l: 'Checks', done: allSet(state.checks) },
       { id: 'b-snags', l: 'Snags', done: allSet(state.checks) },
       { id: 'b-photos', l: 'Photos', done: photosDone() },
-      { id: 'b-sign', l: 'Sign', done: signed('sig-builder') },
+      { id: 'b-sign', l: 'Sign', done: signed('sig-builder') && (state.builderReady.sent || state.builderReady.local) },
       { id: 'b-finish', l: 'Save', done: !!state.finished.sent }
     ];
   }
@@ -2117,9 +2144,11 @@ function refresh() {
   var wk = Object.keys(state.walkthrough);
   $('walk-count').textContent = wk.filter(function(k){ return state.walkthrough[k]; }).length + ' / ' + wk.length;
 
-  $('handoff').style.display = builderDone() ? 'block' : 'none';
+  var bReady = builderDone() && (state.builderReady.sent || state.builderReady.local);
+  $('handoff').style.display = bReady ? 'block' : 'none';
+  renderBReady();
   var cSigned = signed('sig-customer');
-  $('nosign').style.display = (builderDone() && !cSigned && !state.finished.sent) ? 'block' : 'none';
+  $('nosign').style.display = (bReady && !cSigned && !state.finished.sent) ? 'block' : 'none';
   document.body.classList.toggle('b-locked', !!state.builderLocked);
   $('btn-builder-submit').style.display = state.builderSubmit.sent ? 'none' : 'block';
   if (state.builderSubmit.sent && !cSigned) {
@@ -3610,6 +3639,51 @@ function queueUpdate() {
 });
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'hidden' && updateTimer) { clearTimeout(updateTimer); updateTimer = null; sendUpdate(true); }
+});
+
+/* Save and submit my side: lists exactly what is missing, or saves the builder's part to GHL and
+   hands over to the customer. The full signed record still goes when the customer signs. */
+var CUST_ITEM = /cannot sign|walkthrough|own checks|answered No|understanding tick|owner's name|customer copy|customer confirmation|customer signature/;
+var JUMP = [[/customer name|order number|product detail|delivery method/, 'b-job'], [/site|base|positioned|unloaded|lift/, 'b-site'],
+            [/specification/, 'b-spec'], [/build check|not tested/, 'b-checks'], [/snag/, 'b-snags'], [/photo/, 'b-photos'], [/builder signature/, 'b-sign']];
+function builderMissing() { return validate().filter(function(m){ return !CUST_ITEM.test(m); }); }
+function renderBReady() {
+  var r = state.builderReady, box = $('bdone');
+  $('btn-bready').style.display = (r.sent || r.local) ? 'none' : 'block';
+  if (!(r.sent || r.local)) { box.className = 'bdone'; return; }
+  box.className = 'bdone show' + (r.sent ? '' : ' wait');
+  $('bdone-h').textContent = r.sent ? 'Your side is saved to GHL' : 'Your side is saved on this phone';
+  var left = unsentPhotos();
+  $('bdone-p').textContent = (r.sent ? 'Saved ' + stamp(r.at) + '. ' : 'No signal right now. It sends with the customer\'s record. ') +
+    (left ? left + ' photo' + (left > 1 ? 's are' : ' is') + ' still sending, keep this page open.' : 'All photos are in GHL.');
+}
+$('btn-bready').addEventListener('click', function(){
+  var miss = builderMissing(), box = $('bmiss');
+  if (miss.length) {
+    box.innerHTML = '<p>Before you hand over, still needed:</p><ul>' + miss.map(function(m){
+      var j = JUMP.find(function(x){ return x[0].test(m); });
+      return '<li>' + (j ? '<a href="#" data-jump="' + j[1] + '">' + esc(m) + '</a>' : esc(m)) + '</li>';
+    }).join('') + '</ul>';
+    box.className = 'bmiss show';
+    return;
+  }
+  box.className = 'bmiss';
+  var btn = this; btn.disabled = true; btn.textContent = 'Saving...';
+  var done = function(sent){
+    state.builderReady = { sent: sent, at: new Date().toISOString(), local: !sent };
+    btn.disabled = false; btn.textContent = 'Save and submit my side';
+    refresh(); save();
+    var h = $('bdone'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  if (!webhookReady() || !UPLOAD_KEY || !navigator.onLine) { done(false); return; }
+  postWebhook(payload(collect(), 'builder_ready', '')).then(function(){ done(true); }).catch(function(){ done(false); });
+});
+document.addEventListener('click', function(e){
+  var a = e.target.closest('a[data-jump]');
+  if (!a) return;
+  e.preventDefault();
+  var el = $(a.dataset.jump);
+  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 130, behavior: 'smooth' });
 });
 
 /* Sign and finish (section 13): the only thing that builds the PDF and sends the signed record */
