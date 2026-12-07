@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
-<!-- v19: Save and submit my side, video upload fix -->
+<!-- v20: Save and submit list fix -->
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -3646,7 +3646,8 @@ document.addEventListener('visibilitychange', function(){
 var CUST_ITEM = /cannot sign|walkthrough|own checks|answered No|understanding tick|owner's name|customer copy|customer confirmation|customer signature/;
 var JUMP = [[/customer name|order number|product detail|delivery method/, 'b-job'], [/site|base|positioned|unloaded|lift/, 'b-site'],
             [/specification/, 'b-spec'], [/build check|not tested/, 'b-checks'], [/snag/, 'b-snags'], [/photo/, 'b-photos'], [/builder signature/, 'b-sign']];
-function builderMissing() { return validate().filter(function(m){ return !CUST_ITEM.test(m); }); }
+/* Named readyMissing: an older builderMissing() further down (for the cannot-sign card) has the same name and was overriding this one */
+function readyMissing() { return validate().filter(function(m){ return !CUST_ITEM.test(m); }); }
 function renderBReady() {
   var r = state.builderReady, box = $('bdone');
   $('btn-bready').style.display = (r.sent || r.local) ? 'none' : 'block';
@@ -3658,7 +3659,7 @@ function renderBReady() {
     (left ? left + ' photo' + (left > 1 ? 's are' : ' is') + ' still sending, keep this page open.' : 'All photos are in GHL.');
 }
 $('btn-bready').addEventListener('click', function(){
-  var miss = builderMissing(), box = $('bmiss');
+  var miss = readyMissing(), box = $('bmiss');
   if (miss.length) {
     box.innerHTML = '<p>Before you hand over, still needed:</p><ul>' + miss.map(function(m){
       var j = JUMP.find(function(x){ return x[0].test(m); });
