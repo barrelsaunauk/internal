@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
-<!-- v17: signature strokes, Sign and finish -->
+<!-- v18: test fixes 1 to 10 -->
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -547,6 +547,7 @@ body.m-customer.c-signed .after-sign { display: block; }
   .checkrow__text { margin: 0 0 12px 0; }
   .toggle { width: 100%; }
   .toggle button { flex: 1 1 0; min-width: 0; padding: 12px 4px; font-size: 13px; }
+  .toggle--elec button { flex: 1 1 30%; }
   .wcard { flex-wrap: wrap; }
   .wcard .toggle { width: 100%; }
   .actions { grid-template-columns: 1fr; }
@@ -640,6 +641,29 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
 .foot__dom, .foot__legal { color: var(--body-dark); }
 .foot a { color: var(--honey-l); }
 .foot__sig { border-color: rgba(185,203,194,0.35); }
+
+/* ================= v18 fixes from the 7 Dec test ================= */
+/* 1. gap between the builder box and the product details */
+#popts { margin-top: 18px; }
+/* 2 and 3. electrical rows wrap onto two lines; chosen answer is clearly filled */
+.toggle--elec { flex-wrap: wrap; }
+.toggle--elec button { flex: 1 1 30%; min-width: 0; white-space: normal; line-height: 1.2; }
+.toggle button.on-pick { background: var(--forest-deep); border-color: var(--forest-deep); color: #fff; }
+.toggle button.on-na { background: #D8D1C1; border-color: #B9B19F; color: var(--ground); }
+/* 5. empty date boxes keep the same height as the others (iPhone collapses them) */
+input[type="date"].input { min-height: 50px; line-height: 1.4; }
+/* 6. "Still needed" and other warnings in a darker gold you can read */
+.status--bad p { color: var(--kick); font-weight: 700; }
+/* 8. both document rows laid out the same: title left, Read button right */
+.doc { flex-wrap: nowrap !important; }
+.doc > div { flex: 1 1 auto; min-width: 0; }
+/* 9. walkthrough answers in a two by two grid so "Demonstrated" fits */
+.wcard { flex-wrap: wrap; }
+.wcard .toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+.wcard .toggle button { padding: 12px 6px; font-size: 13px; letter-spacing: 0; white-space: normal; min-width: 0; }
+/* photo refused by GHL */
+.shot.refused .shot__frame { border-color: #B3261E; border-style: solid; }
+.shot.refused .shot__st { color: #B3261E; font-weight: 700; }
 </style>
 </head>
 <body class="m-builder">
@@ -734,7 +758,7 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
   <!-- ================= DELIVERY AND SITE (Millie's brief, section 8) ================= -->
   <section class="sec" id="b-site" data-mode="builder">
     <div class="sec__head">
-      <div class="sec__num">&#128666;</div>
+      <div class="sec__num">2</div>
       <div><p class="kicker">Delivery and site</p><h2>Getting it <span>in place</span></h2></div>
     </div>
     <div class="stopband" id="stop-banner" style="display:none;"></div>
@@ -789,7 +813,7 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
   <!-- ================= BUILDER 2: CHECKS ================= -->
   <section class="sec" id="b-checks" data-mode="builder">
     <div class="sec__head">
-      <div class="sec__num">2</div>
+      <div class="sec__num">3</div>
       <div><p class="kicker">Build checks</p><h2>Tested before <span>handover</span></h2></div>
       <span class="sec__count" id="checks-count"></span>
     </div>
@@ -802,7 +826,7 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
   <!-- ================= BUILDER 3: SNAGS + NOTES ================= -->
   <section class="sec" id="b-snags" data-mode="builder">
     <div class="sec__head">
-      <div class="sec__num">3</div>
+      <div class="sec__num">4</div>
       <div><p class="kicker">Snags and notes</p><h2>Anything <span>outstanding</span></h2></div>
     </div>
     <div class="card">
@@ -825,7 +849,7 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
   <!-- ================= BUILDER 4: SIGN-OFF ================= -->
   <section class="sec" id="b-photos" data-mode="builder">
     <div class="sec__head">
-      <div class="sec__num">4</div>
+      <div class="sec__num">5</div>
       <div><p class="kicker">Set shots</p><h2>Photos of the <span>finished build</span></h2></div>
       <span class="sec__count" id="photos-count"></span>
     </div>
@@ -852,7 +876,7 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
 
   <section class="sec" id="b-sign" data-mode="builder">
     <div class="sec__head">
-      <div class="sec__num">5</div>
+      <div class="sec__num">6</div>
       <div><p class="kicker">Builder sign-off</p><h2>Built, tested, <span>ready</span></h2></div>
     </div>
     <div class="card sign-card">
@@ -895,7 +919,7 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
   <!-- ================= BUILDER 6: SAVE ================= -->
   <section class="sec" id="b-finish" data-mode="builder">
     <div class="sec__head">
-      <div class="sec__num">6</div>
+      <div class="sec__num">7</div>
       <div><p class="kicker">Finish</p><h2>Saved to GHL <span>automatically</span></h2></div>
     </div>
     <div class="card">
@@ -1041,7 +1065,7 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
   <!-- ================= CUSTOMER: REFER ================= -->
   <section class="sec after-sign" id="c-refer" data-mode="customer">
     <div class="sec__head">
-      <div class="sec__num">6</div>
+      <div class="sec__num">&#129309;</div>
       <div><p class="kicker">Know someone?</p><h2>Pass it <span>on</span></h2></div>
     </div>
     <div class="card">
@@ -1058,7 +1082,7 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
   <!-- ================= CUSTOMER: FINISH ================= -->
   <section class="sec after-sign" id="c-finish" data-mode="customer">
     <div class="sec__head">
-      <div class="sec__num">7</div>
+      <div class="sec__num">6</div>
       <div><p class="kicker">Your copy</p><h2>Keep your <span>record</span></h2></div>
     </div>
     <div class="card">
@@ -1600,6 +1624,7 @@ function stText(id) {
     case 'sending': return 'Sending to GHL...';
     case 'sent': return 'Saved to GHL';
     case 'failed': return 'Not sent yet, will retry';
+    case 'refused': return 'GHL did not accept this (' + (p.err || 'unknown reason') + '). Please take it again.';
     case 'skip': return (p.reason || '').trim() ? 'Could not be taken' : 'Could not be taken. Say why below.';
   }
   return '';
@@ -1615,6 +1640,7 @@ function tileHTML(s) {
   var p = state.photos[s.id] || {};
   var cls = ['shot', s.o === 'land' ? 'land' : 'port'];
   if (p.status === 'bad') cls.push('bad');
+  else if (p.status === 'refused') cls.push('refused');
   else if (p.status === 'skip') cls.push('skip');
   else if (shotDone(s.id) && p.status !== 'skip') cls.push('has');
   var bg = THUMBS[s.id] && shotDone(s.id) && p.status !== 'skip' ? ' style="background-image:url(' + THUMBS[s.id] + ')"' : '';
@@ -1881,17 +1907,27 @@ function pump() {
     fd.append('folder', folderName());
     fd.append('shot', next);
     fd.append('label', s.label);
-    fd.append('file', rec.blob, folderName() + ' - ' + next + '.' + ext);
+    /* Some phones give a recorded clip no file type, which GHL refuses. Name the type ourselves. */
+    var OK = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'video/mp4', 'video/quicktime', 'video/webm'];
+    var type = (rec.blob.type || rec.type || '').toLowerCase().split(';')[0];
+    if (OK.indexOf(type) === -1) type = ext === 'webm' ? 'video/webm' : ext === 'mp4' ? 'video/mp4' : 'image/jpeg';
+    var body = rec.blob.type === type ? rec.blob : new Blob([rec.blob], { type: type });
+    fd.append('file', body, folderName() + ' - ' + next + '.' + ext);
     return fetch(UPLOAD_URL, { method: 'POST', body: fd }).then(function(r){
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
+      return r.json().catch(function(){ return { ok: false, error: 'HTTP ' + r.status }; }).then(function(j){
+        if (!r.ok && r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429) { var e = new Error((j && j.error) || ('HTTP ' + r.status)); e.refused = true; throw e; }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return j;
+      });
     }).then(function(j){
       if (!j || !j.ok) throw new Error('refused');
       state.photos[next].status = 'sent';
       state.photos[next].url = j.url || '';
     });
-  }).catch(function(){
-    if (state.photos[next]) state.photos[next].status = 'failed';
+  }).catch(function(err){
+    if (!state.photos[next]) return;
+    if (err && err.refused) { state.photos[next].status = 'refused'; state.photos[next].err = err.message; }
+    else state.photos[next].status = 'failed';
   }).then(function(){
     pumping = false;
     updateTile(next); refresh(); save();
@@ -2130,9 +2166,9 @@ function renderToggle(scope, id, current, elec) {
     : scope === 'own'
     ? [{ v: 'pass', l: 'Yes', c: 'on-pass' }, { v: 'fail', l: 'No', c: 'on-fail' }, { v: 'na', l: 'N/A', c: 'on-na' }]
     : elec
-      ? [{ v: 'inst', l: 'Installed', c: 'on-na' }, { v: 'insp', l: 'Inspected', c: 'on-na' }].concat(PAY.released ? [{ v: 'test', l: 'Tested working', c: 'on-pass' }] : []).concat([{ v: 'elec', l: 'Awaiting electrician', c: 'on-elec' }, { v: 'na', l: 'N/A', c: 'on-na' }])
+      ? [{ v: 'inst', l: 'Installed', c: 'on-pick' }, { v: 'insp', l: 'Inspected', c: 'on-pick' }].concat(PAY.released ? [{ v: 'test', l: 'Tested working', c: 'on-pass' }] : []).concat([{ v: 'elec', l: 'Awaiting electrician', c: 'on-elec' }, { v: 'na', l: 'N/A', c: 'on-na' }])
       : [{ v: 'pass', l: 'Pass', c: 'on-pass' }, { v: 'fail', l: 'Action required', c: 'on-fail' }, { v: 'na', l: 'N/A', c: 'on-na' }, { v: 'nt', l: 'Not tested', c: 'on-nt' }];
-  return '<div class="toggle' + (scope !== 'own' ? ' toggle--wide' : '') + '">' + opts.map(function(o){
+  return '<div class="toggle' + (scope !== 'own' ? ' toggle--wide' : '') + (scope === 'checks' && elec ? ' toggle--elec' : '') + '">' + opts.map(function(o){
     return '<button type="button" data-scope="' + scope + '" data-id="' + id + '" data-v="' + o.v + '" class="' + (current === o.v ? o.c : '') + '">' + o.l + '</button>';
   }).join('') + '</div>';
 }
@@ -2317,6 +2353,14 @@ function renderStrip() {
   $('elecnote').classList.toggle('show', !!note);
 }
 
+/* Lines the customer should know about even on a clean handover */
+function notesList() {
+  var W = { nt: 'Not tested yet', elec: 'Waiting for your electrician to connect it', inst: 'Fitted, not yet tested with power', insp: 'Inspected, not yet tested with power' };
+  var li = Object.keys(state.checks).filter(function(k){ return W[state.checks[k]]; }).map(function(k){
+    return '<li>' + esc(k) + '<span class="when">' + W[state.checks[k]] + '</span></li>';
+  });
+  return li.length ? '<ul class="out">' + li.join('') + '</ul>' : '';
+}
 function renderOutstanding() {
   var fails = Object.keys(state.checks).filter(function(k){ return state.checks[k] === 'fail' && !state.snags.some(function(s){ return s.specRef === 'c:' + k; }); });
   var snags = cleanSnags();
@@ -2325,7 +2369,8 @@ function renderOutstanding() {
   var band = safe.length ? '<div class="safetyband"><p class="label">Safety: please read</p><p class="focal" style="margin:0;">Until we have put these right:</p><ul>' +
     safe.map(function(s){ return '<li>' + esc((s.restriction || s.text).trim()) + '</li>'; }).join('') + '</ul></div>' : '';
   if (!fails.length && !snags.length) {
-    box.innerHTML = band + '<div class="panel panel--clean"><p class="label">Nothing outstanding</p><p class="focal">Nothing was recorded as needing action. Anything not tested or awaiting your electrician is listed below.</p></div>';
+    var ex = notesList();
+    box.innerHTML = band + '<div class="panel panel--clean"><p class="label">Nothing outstanding</p><p class="focal">Nothing was recorded as needing action.' + (ex ? ' Please note:' : '') + '</p></div>' + ex;
     return;
   }
   var n = fails.length + snags.length;
@@ -2335,7 +2380,7 @@ function renderOutstanding() {
   }));
   box.innerHTML = band +
     '<div class="panel"><p class="label">Still to sort</p><p class="focal">' + n + ' item' + (n === 1 ? '' : 's') + ' outstanding</p></div>' +
-    '<ul class="out">' + items.join('') + '</ul>' +
+    '<ul class="out">' + items.join('') + '</ul>' + notesList() +
     '<p class="fine" style="margin-top:14px;">We will be in touch to arrange these. Nothing here stops you using your build unless we have told you otherwise.</p>';
 }
 
