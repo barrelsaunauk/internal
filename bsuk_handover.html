@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
-<!-- v15: Millie style layer -->
+<!-- v16: section 12 walkthrough per product, customer own check -->
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -565,6 +565,7 @@ body.m-customer.c-signed .after-sign { display: block; }
 }
 
 /* ================= MILLIE STYLE LAYER (v15) ================= */
+.wcard .toggle button { font-size: 11.5px; letter-spacing: 0; padding: 11px 3px; white-space: normal; line-height: 1.2; }
 body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
 .input, select.input, textarea.input { font-weight: 400; background: #fff; }
 .hero h1, .sec h2, .dark h3, .panel .focal, .cover__cell .v, .strip__cell .n, .foot__signoff {
@@ -677,6 +678,8 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
     <p>Picked up where you left off. Nothing was lost.</p>
     <button class="btn btn--ghost btn--sm" id="restore-dismiss" type="button">Got it</button>
   </div>
+
+  <div class="payband" id="nokey-band"><p><strong>This link has no job code.</strong> Nothing can be saved to GHL from it. Open the Handover Link on the customer's record in GHL, or ask the office to send it.</p></div>
 
   <div class="payband" id="pay-band"><p><strong>Physically complete, not released for use.</strong> The office has not confirmed payment yet. Test firing, commissioning and the first-use demo stay locked until it does. Everything else can still be filled in and saved.</p></div>
 
@@ -945,7 +948,16 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
       <div><p class="kicker">Your walkthrough</p><h2>Shown to you <span>in person</span></h2></div>
       <span class="sec__count" id="walk-count"></span>
     </div>
+    <p class="prose">Your builder marks each one. <strong>Demonstrated</strong> means you were shown it working. <strong>Explained only</strong> means it was talked through but not shown, for example because the mains power is not connected yet.</p>
     <div class="walk" id="walkthrough"></div>
+    <div class="card" style="margin-top:18px;">
+      <p class="kicker">Your own check</p>
+      <p class="prose">Have a look round yourself. Please answer honestly: a No is not a problem, it tells us what to put right.</p>
+      <div id="own"></div>
+      <div class="suggest" id="own-no" style="display:none; margin:16px 0 0;"><p class="label">Thank you for telling us</p><p style="margin:0; font-size:14px; line-height:1.6;">Please say what is wrong in the comments box when you sign, so our office can put it right.</p></div>
+      <p class="label" style="margin-top:22px;">Please tick to confirm</p>
+      <div id="understand"></div>
+    </div>
   </section>
 
   <!-- ================= CUSTOMER 3: PHOTOS ================= -->
@@ -1093,7 +1105,9 @@ var UPLOAD_URL = 'https://ghl-mcp.njfeldmann44.workers.dev/handover/upload';
 var RELEASE_URL = 'https://ghl-mcp.njfeldmann44.workers.dev/handover/release-status';
 /* Job details from the contact id alone (section 5) */
 var JOB_URL = 'https://ghl-mcp.njfeldmann44.workers.dev/handover/job';
-var UPLOAD_KEY = 'bsuk-01kO2Xt0G4HVbLghXWWgdXlm';
+/* Section 19: there is no shared key in this page any more. Each job's link carries its own code (t),
+   made by the Worker for that one customer. Without it nothing can be sent. */
+var UPLOAD_KEY = (function(){ try { return (new URLSearchParams(window.location.search).get('t') || '').trim(); } catch (e) { return ''; } })();
 
 /* Video limits. GHL takes up to 25MB per file; bigger clips are shrunk on the phone. */
 var VIDEO_MAX_SECONDS = 20.5;
@@ -1163,19 +1177,120 @@ var SHARED_CHECKS = [
   'Site left clean, all packaging and offcuts removed'
 ];
 
-var WALKTHROUGH = [
-  { t: 'Controls demonstrated and I operated them myself once', e: '&#127899;&#65039;' },
-  { t: 'Safe use explained, heat, water, electrics as applicable', e: '&#128293;' },
-  { t: 'Routine maintenance and cleaning explained', e: '&#129533;' },
-  { t: 'Winter care and shutdown explained', e: '&#10052;&#65039;' },
-  { t: 'I know who to ring if something goes wrong', e: '&#128222;' }
-];
-var WALKTHROUGH_CHECKS = WALKTHROUGH.map(function(w){ return w.t; });
+/* Section 12. The walkthrough is built from the products on the job, like the build checks.
+   power: needs mains, so it can be marked "Awaiting power" when an electrician is still to connect.
+   lock:  first use or firing, so it stays locked until the office releases the job. */
+var WALK_LOCK = {};
+function walkItems() {
+  var out = [], seen = {};
+  function add(t, e, f) { if (seen[t]) return; seen[t] = 1; f = f || {}; out.push({ t: t, e: e, power: !!f.power, lock: !!f.lock }); if (f.lock) WALK_LOCK[t] = 1; }
+  var main = $('f-product').value;
+  var keys = [main].concat(state.extraProducts || []).filter(function(k){ return k && PRODUCTS[k]; });
+  keys.forEach(function(k, i){
+    var p = PRODUCTS[k], o = i === 0 ? (state.opt || {}) : {}, ad = i === 0 ? (state.addons || {}) : {};
+    var kind = p.kind;
+    if (kind === 'sauna' || kind === 'combo' || kind === 'hut') {
+      var h = kind === 'hut' ? 'wood' : o.heater;
+      if (h === 'wood' || h === 'hybrid') { add('Lighting, running and putting out the stove safely', '&#128293;', { lock: 1 }); add('Fire safety, clearances and keeping the flue clear', '&#129519;'); }
+      if (h === 'electric' || h === 'hybrid') add('Heater controls and settings', '&#127899;&#65039;', { power: 1, lock: 1 });
+      if (h === 'infrared') add('Infrared controls and session settings', '&#127899;&#65039;', { power: 1, lock: 1 });
+      if (!h) add('Heater or stove: how to use it safely', '&#128293;', { lock: 1 });
+    }
+    if (kind === 'sauna' || kind === 'combo') {
+      if (o.heater !== 'infrared') add('Sauna stones: loading, using water and replacing them', '&#129704;');
+      add('Safe bathing: heat, time, drinking water and children', '&#127777;&#65039;');
+      add('Ventilation and airing out after use', '&#128168;');
+    }
+    if (kind === 'tub' || kind === 'combo') {
+      add('Filling, heating and draining the tub', '&#128167;');
+      var th = kind === 'tub' ? o.tubHeat : o.tubHeat;
+      if (th === 'wood' || th === 'hybrid') add('Lighting and running the tub stove safely', '&#128293;', { lock: 1 });
+      if (th === 'electric' || th === 'hybrid' || o.control === 'gecko' || o.control === 'balboa') add('Tub controls, pumps and jets', '&#127899;&#65039;', { power: 1, lock: 1 });
+      add('Water care and hygiene: testing and treating', '&#129514;');
+      add('Using the cover safely, children and pets', '&#128737;&#65039;');
+    }
+    if (kind === 'plunge') {
+      add('Filling and draining', '&#128167;');
+      add('Water care and hygiene: testing and treating', '&#129514;');
+      add('Safe cold exposure: time limits, never alone', '&#129398;');
+      add('Using the cover safely, children and pets', '&#128737;&#65039;');
+    }
+    if (kind === 'shower') add('Shower controls, and draining down for winter', '&#128703;');
+    if (kind === 'hut') { add('Testing the smoke and carbon monoxide alarms', '&#128680;'); add('Water and drain-down, if plumbed', '&#128167;'); }
+    if (kind === 'other') add('How to use your build safely', '&#128736;&#65039;');
+    if (kind === 'sauna' || kind === 'combo' || kind === 'structure' || kind === 'hut') add('Adjusting the door and hinges', '&#128682;');
+    if (kind !== 'shower') add('Cleaning, timber care and routine maintenance', '&#129533;');
+    add('Winter care and frost protection', '&#10052;&#65039;');
+    if (ad.chiller) add('Chiller or heat pump controls', '&#129482;', { power: 1, lock: 1 });
+    if (ad.filtration) add('Filter cleaning and running the pump', '&#128260;', { power: 1 });
+    if (ad.solar) add('Solar system: controller, battery and what it powers', '&#9728;&#65039;');
+    if (p.trailer || ad.trailer) {
+      add('Coupling, uncoupling and the breakaway cable', '&#128666;');
+      add('Towing, load and road use: your responsibilities', '&#128739;&#65039;');
+      add('Checks after every journey: chimney, stones, bands and doors', '&#128269;');
+    }
+  });
+  add('Where to find your aftercare handbook and warranty terms', '&#128216;');
+  add('Who to contact, and how, if anything goes wrong', '&#128222;');
+  return out;
+}
+var WALK_WORDS = { demo: 'Demonstrated', expl: 'Explained only', fail: 'Not yet', na: 'Not applicable', power: 'Awaiting power, mains still to be connected', wait: 'Awaiting payment release' };
+function powerOut() { return Object.keys(state.checks).some(function(k){ return state.checks[k] === 'elec'; }); }
+
+/* Old paper form: the customer's own check, reworded. Yes / No / N/A. */
+function ownItems() {
+  var out = [], seen = {};
+  function add(t) { if (!seen[t]) { seen[t] = 1; out.push(t); } }
+  var keys = [$('f-product').value].concat(state.extraProducts || []).filter(function(k){ return k && PRODUCTS[k]; });
+  var trailer = false;
+  keys.forEach(function(k, i){
+    var p = PRODUCTS[k], kind = p.kind;
+    if (p.trailer || (i === 0 && state.addons && state.addons.trailer)) trailer = true;
+    if (kind === 'sauna' || kind === 'combo' || kind === 'structure' || kind === 'hut' || kind === 'other') {
+      add('It feels solid and stable');
+      add('The doors open and close properly');
+      add('The windows are in place and look sealed');
+      add('Fixings and trims look secure');
+    }
+    if (kind === 'sauna' || kind === 'combo') {
+      add('The benches are secure and sit evenly');
+      add('The vents are clear and open');
+      add('The heater guard is fitted, or not needed');
+      add('The stove or heater is where we agreed');
+    }
+    if (kind === 'tub' || kind === 'combo' || kind === 'plunge') { add('The shell and cover look undamaged'); add('The steps and accessories are here'); }
+    if (kind === 'shower') add('The shower is fitted firmly and drains away');
+  });
+  if (keys.length) {
+    add('The colour and finish are what I ordered');
+    add('It matches what I ordered');
+    add('Everything on my order is here, nothing is missing');
+    add('I can see no damage');
+  }
+  if (trailer) { add('The tow hitch was shown to me and locked safely'); add('I was told about towing and load responsibility'); }
+  return out;
+}
+function understandItems() {
+  var keys = [$('f-product').value].concat(state.extraProducts || []).filter(function(k){ return k && PRODUCTS[k]; });
+  var kinds = keys.map(function(k){ return PRODUCTS[k].kind; });
+  var has = function(){ for (var i = 0; i < arguments.length; i++) if (kinds.indexOf(arguments[i]) > -1) return true; return false; };
+  var trailer = keys.some(function(k){ return PRODUCTS[k].trailer; }) || !!(state.addons && state.addons.trailer);
+  var elec = Object.keys(state.checks).some(function(k){ return ELEC_ROWS[k]; }) || /electric|hybrid|infrared/.test((state.opt || {}).heater || '') || /electric|hybrid/.test((state.opt || {}).tubHeat || '');
+  var out = [];
+  if (has('sauna', 'combo', 'structure', 'hut', 'other')) out.push({ id: 'u-timber', t: 'I understand timber moves naturally, so some movement, warping or wear over time is normal.' });
+  if (has('sauna', 'combo', 'hut')) out.push({ id: 'u-settle', t: 'I understand the stove or heater, flue, stones, bands, doors and latches may need checking or small adjustments after transport and in early use.' });
+  if (has('sauna', 'combo')) out.push({ id: 'u-moist', t: 'I understand a little moisture or condensation can appear in the first heat cycles while the timber settles.' });
+  if (trailer) out.push({ id: 'u-tow', t: 'I understand towing can make parts settle, and the chimney, stones, bands and doors need checking before use after every journey.' });
+  if (elec) out.push({ id: 'u-elec', t: 'I understand a qualified electrician must make all mains connections.' });
+  return out;
+}
+function ownNo() { return Object.keys(state.own).filter(function(k){ return state.own[k] === 'fail'; }); }
+function understandDone() { return understandItems().every(function(u){ return !!state.understand[u.id]; }); }
 
 /* Test firing, commissioning and first-use items. Locked until the office releases the job. */
 var PAY_LOCK = /test fired|controls demonstrated/i;
 var PAY = { state: 'checking', released: false, verifiedBy: '', verifiedAt: '', exception: false };
-function payLocked(t) { return !PAY.released && PAY_LOCK.test(t); }
+function payLocked(t) { return !PAY.released && (PAY_LOCK.test(t) || !!WALK_LOCK[t]); }
 
 /* Sections 6 and 7. A product is a base type plus details and add-ons. Checks are built from
    Millie's lists. Rows made with E() are electrical: we never connect, test or commission mains,
@@ -1347,7 +1462,7 @@ var JOB_FIELDS = ['f-name','f-order','f-email','f-phone','f-address','f-product'
    ========================================================= */
 function blank() {
   return {
-    checks: {}, walkthrough: {}, snags: [], acks: {},
+    checks: {}, walkthrough: {}, own: {}, understand: {}, snags: [], acks: {},
     review: { google: false, trustpilot: false },
     testimonial: { rating: 0, text: '', share: false },
     referral: { name: '', phone: '', ok: false },
@@ -1814,7 +1929,7 @@ function save() {
   JOB_FIELDS.forEach(function(id){ job[id] = $(id).value; });
   job['f-notes'] = $('f-notes').value;
   var blob = {
-    v: 4, at: Date.now(), mode: mode, contact: CONTACT_ID, job: job, s: state,
+    v: 4, at: Date.now(), mode: mode, contact: CONTACT_ID, t: UPLOAD_KEY, job: job, s: state,
     sigB: pads['sig-builder'] ? pads['sig-builder'].data() : '',
     sigC: pads['sig-customer'] ? pads['sig-customer'].data() : ''
   };
@@ -1835,6 +1950,7 @@ function load() {
   state = b;
   state.snags = (state.snags || []).map(function(s){ return typeof s === 'string' ? { text: s, owner: '', due: '' } : s; });
   if (blob.contact && !CONTACT_ID) CONTACT_ID = blob.contact;
+  if (blob.t && !UPLOAD_KEY && (!CONTACT_ID || blob.contact === CONTACT_ID)) UPLOAD_KEY = blob.t;
   if (blob.sigB) pads['sig-builder'].restore(blob.sigB);
   if (blob.sigC) pads['sig-customer'].restore(blob.sigC);
   mode = blob.mode === 'customer' ? 'customer' : 'builder';
@@ -1917,7 +2033,7 @@ function stepList() {
   var cs = signed('sig-customer');
   return [
     { id: 'c-checked', l: 'Checked', done: true },
-    { id: 'c-walk', l: 'Walk', done: allSet(state.walkthrough) },
+    { id: 'c-walk', l: 'Walk', done: allSet(state.walkthrough) && allSet(state.own) && understandDone() },
     { id: 'c-photos', l: 'Photos', done: !!state.media },
     { id: 'c-sign', l: 'Sign', done: cs },
     { id: 'c-review', l: 'Rating', done: cs && (state.testimonial.rating > 0 || !!state.testimonial.text.trim()) },
@@ -1997,11 +2113,13 @@ function matchProduct(v) {
    ========================================================= */
 function renderToggle(scope, id, current, elec) {
   var opts = scope === 'walkthrough'
-    ? [{ v: 'pass', l: 'Yes', c: 'on-pass' }, { v: 'fail', l: 'Not yet', c: 'on-fail' }, { v: 'na', l: 'N/A', c: 'on-na' }]
+    ? [{ v: 'demo', l: 'Demonstrated', c: 'on-pass' }, { v: 'expl', l: 'Explained only', c: 'on-na' }, { v: 'fail', l: 'Not yet', c: 'on-fail' }, { v: 'na', l: 'N/A', c: 'on-na' }].concat(elec ? [{ v: 'power', l: 'Awaiting power', c: 'on-elec' }] : [])
+    : scope === 'own'
+    ? [{ v: 'pass', l: 'Yes', c: 'on-pass' }, { v: 'fail', l: 'No', c: 'on-fail' }, { v: 'na', l: 'N/A', c: 'on-na' }]
     : elec
       ? [{ v: 'inst', l: 'Installed', c: 'on-na' }, { v: 'insp', l: 'Inspected', c: 'on-na' }].concat(PAY.released ? [{ v: 'test', l: 'Tested working', c: 'on-pass' }] : []).concat([{ v: 'elec', l: 'Awaiting electrician', c: 'on-elec' }, { v: 'na', l: 'N/A', c: 'on-na' }])
       : [{ v: 'pass', l: 'Pass', c: 'on-pass' }, { v: 'fail', l: 'Action required', c: 'on-fail' }, { v: 'na', l: 'N/A', c: 'on-na' }, { v: 'nt', l: 'Not tested', c: 'on-nt' }];
-  return '<div class="toggle' + (scope === 'checks' ? ' toggle--wide' : '') + '">' + opts.map(function(o){
+  return '<div class="toggle' + (scope !== 'own' ? ' toggle--wide' : '') + '">' + opts.map(function(o){
     return '<button type="button" data-scope="' + scope + '" data-id="' + id + '" data-v="' + o.v + '" class="' + (current === o.v ? o.c : '') + '">' + o.l + '</button>';
   }).join('') + '</div>';
 }
@@ -2090,9 +2208,9 @@ function poptsMissing() {
 }
 document.addEventListener('click', function(e){
   var o = e.target.closest('button[data-opt]');
-  if (o) { state.opt[o.dataset.opt] = state.opt[o.dataset.opt] === o.dataset.ov ? '' : o.dataset.ov; renderPopts(); renderChecks(); syncCheckSnags(); renderSnags(); save(); return; }
+  if (o) { state.opt[o.dataset.opt] = state.opt[o.dataset.opt] === o.dataset.ov ? '' : o.dataset.ov; renderPopts(); renderChecks(); renderWalkthrough(); syncCheckSnags(); renderSnags(); save(); return; }
   var a = e.target.closest('button[data-addon]');
-  if (a) { state.addons[a.dataset.addon] = !state.addons[a.dataset.addon]; renderPopts(); renderChecks(); syncCheckSnags(); renderSnags(); renderShots(); refresh(); save(); }
+  if (a) { state.addons[a.dataset.addon] = !state.addons[a.dataset.addon]; renderPopts(); renderChecks(); renderWalkthrough(); syncCheckSnags(); renderSnags(); renderShots(); refresh(); save(); }
 });
 
 /* Guess details from the estimate lines, only where nothing has been chosen yet */
@@ -2109,19 +2227,44 @@ function guessOptsFrom(text) {
 }
 
 function renderWalkthrough() {
-  var keep = {};
-  WALKTHROUGH_CHECKS.forEach(function(t){
-    var v = state.walkthrough[t] || '';
-    if (payLocked(t)) v = 'wait'; else if (v === 'wait') v = '';
-    keep[t] = v;
+  var items = walkItems(), keep = {}, out = powerOut();
+  items.forEach(function(w){
+    var v = state.walkthrough[w.t] || '';
+    if (v === 'pass') v = 'demo';
+    if (payLocked(w.t)) v = 'wait'; else if (v === 'wait') v = '';
+    if (w.power && out && !v) v = 'power';
+    if (w.power && !out && v === 'power') v = '';
+    keep[w.t] = v;
   });
   state.walkthrough = keep;
-  $('walkthrough').innerHTML = WALKTHROUGH.map(function(w){
+  $('walkthrough').innerHTML = items.length ? items.map(function(w){
     if (payLocked(w.t)) return '<div class="wcard locked"><div class="wcard__disc">' + w.e + '</div><p class="wcard__text">' + esc(w.t) + '</p><span class="waitlabel">Waiting for payment</span></div>';
-    return '<div class="wcard"><div class="wcard__disc">' + w.e + '</div><p class="wcard__text">' + esc(w.t) + '</p>' + renderToggle('walkthrough', esc(w.t), state.walkthrough[w.t]) + '</div>';
-  }).join('');
+    return '<div class="wcard"><div class="wcard__disc">' + w.e + '</div><p class="wcard__text">' + esc(w.t) + (w.power && out ? '<span class="eltag">Mains not connected yet</span>' : '') + '</p>' + renderToggle('walkthrough', esc(w.t), state.walkthrough[w.t], w.power) + '</div>';
+  }).join('') : '<p class="empty">The builder picks the product first, then your walkthrough appears here.</p>';
+  renderOwn();
   refresh();
 }
+function renderOwn() {
+  var keep = {}, uk = {};
+  ownItems().forEach(function(t){ keep[t] = state.own[t] || ''; });
+  state.own = keep;
+  understandItems().forEach(function(u){ uk[u.id] = !!state.understand[u.id]; });
+  state.understand = uk;
+  var ok = Object.keys(keep);
+  $('own').innerHTML = ok.length ? ok.map(function(t){
+    return '<div class="checkrow"><p class="checkrow__text">' + esc(t) + '</p>' + renderToggle('own', esc(t), keep[t]) + '</div>';
+  }).join('') : '<p class="empty">Your checks appear once the builder has picked the product.</p>';
+  $('own-no').style.display = ownNo().length ? 'block' : 'none';
+  $('understand').innerHTML = understandItems().map(function(u){
+    return '<label class="tickline"><input type="checkbox" data-und="' + u.id + '"' + (state.understand[u.id] ? ' checked' : '') + '><span>' + esc(u.t) + '</span></label>';
+  }).join('');
+}
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if (!t.matches('input[data-und]')) return;
+  state.understand[t.dataset.und] = t.checked;
+  refresh(); save();
+});
 
 document.addEventListener('click', function(e){
   var b = e.target.closest('button[data-scope]');
@@ -2130,7 +2273,7 @@ document.addEventListener('click', function(e){
   var key = Object.keys(state[scope]).find(function(k){ return esc(k) === b.dataset.id; });
   if (!key) return;
   state[scope][key] = state[scope][key] === b.dataset.v ? '' : b.dataset.v;
-  if (scope === 'checks') { renderChecks(); syncCheckSnags(); renderSnags(); } else renderWalkthrough();
+  if (scope === 'checks') { renderChecks(); renderWalkthrough(); syncCheckSnags(); renderSnags(); renderWalkthrough(); } else renderWalkthrough();
   save();
 });
 
@@ -2436,7 +2579,7 @@ JOB_FIELDS.concat(['f-notes']).forEach(function(id){
   el.addEventListener('input', fn);
   el.addEventListener('change', fn);
 });
-$('f-product').addEventListener('change', function(){ renderPopts(); renderChecks(); syncCheckSnags(); renderSnags(); renderShots(); renderHero(); refresh(); save(); });
+$('f-product').addEventListener('change', function(){ renderPopts(); renderChecks(); renderWalkthrough(); syncCheckSnags(); renderSnags(); renderShots(); renderHero(); refresh(); save(); });
 $('restore-dismiss').addEventListener('click', function(){ $('restore').classList.remove('show'); });
 
 /* =========================================================
@@ -2864,6 +3007,11 @@ function validate() {
   if (ntr) missing.push('a reason for ' + ntr + ' check' + (ntr > 1 ? 's' : '') + ' not tested');
   var b = Object.keys(state.walkthrough).filter(function(k){ return !state.walkthrough[k]; }).length;
   if (b) missing.push(b + ' walkthrough item' + (b > 1 ? 's' : ''));
+  var ow = Object.keys(state.own).filter(function(k){ return !state.own[k]; }).length;
+  if (ow) missing.push(ow + ' of the customer\'s own checks');
+  if (ownNo().length && !(state.signer.comments || '').trim()) missing.push('a comment saying what the customer answered No to');
+  var un = understandItems().filter(function(u){ return !state.understand[u.id]; }).length;
+  if (un) missing.push(un + ' customer understanding tick' + (un > 1 ? 's' : ''));
   var snagGap = cleanSnags().filter(function(s){ return !(s.owner || '').trim() || !s.impact || (s.impact === 'safety' && !(s.restriction || '').trim()); }).length;
   if (snagGap) missing.push('an owner, impact and any safety restriction on ' + snagGap + ' snag' + (snagGap > 1 ? 's' : ''));
   var noShots = requiredShots().filter(function(s){ return !shotDone(s.id); }).length;
@@ -3007,9 +3155,11 @@ function makePDF(d) {
     var h = Math.max(lines.length * 4.6, 6);
     room(h + 3);
     var words = yes === 'spec' ? { pass: 'MATCHES', fail: 'MISSING OR WRONG' }
+      : yes === 'walk' ? { demo: 'DEMONSTRATED', expl: 'EXPLAINED ONLY', fail: 'NOT YET', na: 'N/A', power: 'AWAITING POWER', wait: 'AWAITING PAYMENT' }
+      : yes === 'own' ? { pass: 'YES', fail: 'NO', na: 'N/A' }
       : yes ? { pass: 'YES', fail: 'NOT YET', na: 'N/A', wait: 'AWAITING PAYMENT' }
       : { pass: 'PASS', fail: 'ACTION REQUIRED', na: 'N/A', nt: 'NOT TESTED', wait: 'AWAITING PAYMENT', inst: 'INSTALLED', insp: 'INSPECTED', test: 'TESTED WORKING', elec: 'AWAITING ELECTRICIAN' };
-    var tone = verdict === 'pass' || verdict === 'test' ? C.mid : verdict === 'fail' || verdict === 'wait' || verdict === 'nt' ? C.honey : C.fine;
+    var tone = verdict === 'pass' || verdict === 'test' || verdict === 'demo' ? C.mid : verdict === 'power' ? C.sub : verdict === 'fail' || verdict === 'wait' || verdict === 'nt' ? C.honey : C.fine;
     doc.setFontSize(9.5); doc.setTextColor.apply(doc, C.body);
     doc.text(lines, PG.m, y + 3.4);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, tone);
@@ -3128,8 +3278,14 @@ function makePDF(d) {
   y += 3;
 
   section('Customer Walkthrough');
-  Object.keys(state.walkthrough).forEach(function(k){ checkLine(k, state.walkthrough[k], true); });
+  Object.keys(state.walkthrough).forEach(function(k){ checkLine(k, state.walkthrough[k], 'walk'); });
   y += 4;
+  if (Object.keys(state.own).length) {
+    section('Customer\'s Own Check');
+    Object.keys(state.own).forEach(function(k){ checkLine(k, state.own[k], 'own'); });
+    understandItems().forEach(function(u){ checkLine(u.t, state.understand[u.id] ? 'pass' : 'fail', true); });
+    y += 4;
+  }
 
   if (d.notes) { section('Notes'); para(d.notes); y += 3; }
 
@@ -3249,7 +3405,12 @@ function payload(d, event, pdfUrl, extra) {
     warranty_url: DOCS.warranty.url, aftercare_url: DOCS.aftercare.url,
     payment_line: payLine(),
     road_approval: isTrailer() ? roadLine() : '',
-    walkthrough_summary: Object.keys(state.walkthrough).map(function(k){ return k + ': ' + (state.walkthrough[k] || 'not answered'); }).join(' | ')
+    walkthrough_summary: Object.keys(state.walkthrough).map(function(k){ return k + ': ' + (WALK_WORDS[state.walkthrough[k]] || 'not answered'); }).join(' | '),
+    walk_awaiting_power: Object.keys(state.walkthrough).filter(function(k){ return state.walkthrough[k] === 'power'; }).join(' | '),
+    walk_explained_only: Object.keys(state.walkthrough).filter(function(k){ return state.walkthrough[k] === 'expl'; }).join(' | '),
+    own_checks_summary: Object.keys(state.own).map(function(k){ return k + ': ' + ({ pass: 'Yes', fail: 'No', na: 'N/A' }[state.own[k]] || 'not answered'); }).join(' | '),
+    own_checks_no: ownNo().join(' | '),
+    customer_understood: understandItems().filter(function(u){ return state.understand[u.id]; }).map(function(u){ return u.t; }).join(' | ')
   };
   body.key = UPLOAD_KEY;
   body.snag_list = d.snags;
@@ -3505,6 +3666,7 @@ var OTHER_JOB = null;
   }
 })();
 var restored = OTHER_JOB ? false : load();
+if (!UPLOAD_KEY) $('nokey-band').classList.add('show');
 if (OTHER_JOB) {
   HOLD_SAVE = true;
   $('switch-name').textContent = OTHER_JOB.name;
