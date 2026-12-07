@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
-<!-- v16: section 12 walkthrough per product, customer own check -->
+<!-- v17: signature strokes, Sign and finish -->
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -565,6 +565,11 @@ body.m-customer.c-signed .after-sign { display: block; }
 }
 
 /* ================= MILLIE STYLE LAYER (v15) ================= */
+.savedband { display: none; border-left: 3px solid var(--mid); background: #e6efe7; padding: 14px 16px; margin: 18px 0 0; }
+.savedband.show { display: block; }
+.savedband.wait { border-left-color: var(--honey); background: var(--tint-l); }
+.savedband.bad { border-left-color: #B3261E; background: #fbe9e7; }
+.savedband p { margin: 0; font-size: 15px; font-weight: 700; color: var(--ground); line-height: 1.5; }
 .wcard .toggle button { font-size: 11.5px; letter-spacing: 0; padding: 11px 3px; white-space: normal; line-height: 1.2; }
 body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
 .input, select.input, textarea.input { font-weight: 400; background: #fff; }
@@ -678,6 +683,8 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
     <p>Picked up where you left off. Nothing was lost.</p>
     <button class="btn btn--ghost btn--sm" id="restore-dismiss" type="button">Got it</button>
   </div>
+
+  <div class="savedband" id="saved-band"><p id="saved-txt"></p></div>
 
   <div class="payband" id="nokey-band"><p><strong>This link has no job code.</strong> Nothing can be saved to GHL from it. Open the Handover Link on the customer's record in GHL, or ask the office to send it.</p></div>
 
@@ -894,9 +901,9 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
     <div class="card">
       <div class="panel" id="save-wait" style="margin-bottom:20px;">
         <p class="label">Waiting for the customer</p>
-        <p class="focal">Nothing to tap. The record saves itself the moment the customer signs.</p>
+        <p class="focal">Nothing to tap. The record saves when the customer presses Sign and finish.</p>
       </div>
-      <p class="prose">When the customer signs, the full record goes to their contact in GHL, the PDF goes in their folder with the photos, and the customer and info@ get their copies by email. Anything they add afterwards, like a rating or a referral, follows on its own.</p>
+      <p class="prose">When the customer presses Sign and finish, the full record goes to their contact in GHL, the PDF goes in their folder with the photos, and the customer and info@ get their copies by email. Anything they add afterwards, like a rating or a referral, follows on its own.</p>
       <div class="savestrip" data-savestrip></div>
       <button class="btn" id="btn-save" type="button" style="width:100%; display:none;">Send again</button>
       <div class="status" id="status"><p></p></div>
@@ -1000,6 +1007,8 @@ body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
         <p class="fine">Signed by the owner</p>
         <button class="btn btn--ghost btn--sm" data-clear="sig-customer" type="button">Clear</button>
       </div>
+      <button class="btn" id="btn-finish" type="button" style="width:100%; margin-top:18px;">Sign and finish</button>
+      <p class="fine" id="finish-note" style="display:none; color:#8A6A1C; font-weight:700; margin-top:10px;"></p>
     </div>
   </section>
 
@@ -1486,6 +1495,7 @@ function blank() {
             condBefore: '', condBeforeNote: '', condAfter: '', condAfterNote: '', incident: '', incidentNote: '', positionedBy: '',
             access: '', accessNote: '', base: '', baseNote: '', position: '', positionNote: '' },
     stop: { reason: '', note: '', sent: false, at: '' },
+    finishRequested: false,
     signer: { name: '', comments: '' }
   };
 }
@@ -1930,8 +1940,8 @@ function save() {
   job['f-notes'] = $('f-notes').value;
   var blob = {
     v: 4, at: Date.now(), mode: mode, contact: CONTACT_ID, t: UPLOAD_KEY, job: job, s: state,
-    sigB: pads['sig-builder'] ? pads['sig-builder'].data() : '',
-    sigC: pads['sig-customer'] ? pads['sig-customer'].data() : ''
+    sigB: pads['sig-builder'] ? pads['sig-builder'].strokes() : [],
+    sigC: pads['sig-customer'] ? pads['sig-customer'].strokes() : []
   };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(blob)); } catch (e) {}
 }
@@ -2014,6 +2024,7 @@ $('go-customer').addEventListener('click', function(){ state.builderLocked = tru
    ========================================================= */
 function allSet(obj) { var k = Object.keys(obj); return k.length > 0 && k.every(function(x){ return obj[x]; }); }
 function signed(id) { return !!(pads[id] && pads[id].isSigned()); }
+function custDone() { return signed('sig-customer') && !!state.finishRequested; }
 function jobOk() { return !!($('f-name').value.trim() && $('f-order').value.trim() && $('f-date').value); }
 function specOk() { return state.spec.lines.every(function(l){ return l.v; }); }
 function builderDone() { return jobOk() && siteOk() && specOk() && allSet(state.checks) && photosDone() && signed('sig-builder'); }
@@ -2030,12 +2041,12 @@ function stepList() {
       { id: 'b-finish', l: 'Save', done: !!state.finished.sent }
     ];
   }
-  var cs = signed('sig-customer');
+  var cs = custDone();
   return [
     { id: 'c-checked', l: 'Checked', done: true },
     { id: 'c-walk', l: 'Walk', done: allSet(state.walkthrough) && allSet(state.own) && understandDone() },
     { id: 'c-photos', l: 'Photos', done: !!state.media },
-    { id: 'c-sign', l: 'Sign', done: cs },
+    { id: 'c-sign', l: 'Sign', done: custDone() },
     { id: 'c-review', l: 'Rating', done: cs && (state.testimonial.rating > 0 || !!state.testimonial.text.trim()) },
     { id: 'c-finish', l: 'Copy', done: !!state.finished.emailed }
   ];
@@ -2079,8 +2090,10 @@ function refresh() {
     $('save-wait').querySelector('.label').textContent = 'Builder part submitted';
     $('save-wait').querySelector('.focal').textContent = 'Saved to GHL without the customer signature (' + state.builderSubmit.reason + '). The office will follow up.';
   }
-  var cs = signed('sig-customer');
+  var cs = custDone();
   document.body.classList.toggle('c-signed', cs);
+  $('btn-finish').style.display = state.finishRequested ? 'none' : 'block';
+  renderSavedBand();
   $('save-wait').style.display = cs ? 'none' : 'block';
   $('btn-save').style.display = (cs && state.saveFailed) ? 'block' : 'none';
   renderSaveStrip(); renderCopyTo(); renderRoad();
@@ -2483,51 +2496,70 @@ function paintCustomerInputs() {
 /* =========================================================
    SIGNATURE PADS
    ========================================================= */
+/* Signature pads (fix for the blank owner signature, 7 Dec test).
+   Every stroke is kept as points scaled 0 to 1 across the box, so the signature can always be drawn
+   again at any size: on screen when the box changes size, and fresh into the PDF. Nothing depends on
+   the canvas having been the right size when the page loaded. */
 function initPad(id) {
   var canvas = $(id);
   var ctx = canvas.getContext('2d');
-  var drawing = false, dirty = false;
+  var strokes = [], cur = null, drawing = false;
 
-  function reset() {
+  function fit() {
     var r = canvas.getBoundingClientRect();
     if (!r.width) return null;
     var dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.round(r.width * dpr);
-    canvas.height = Math.round(r.height * dpr);
+    var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0E4722';
     return r;
   }
-  var pending = null;
-  function size() {
-    var img = dirty ? (pending || canvas.toDataURL()) : null;
-    var r = reset();
+  function paint(c, g, w, h, lw) {
+    g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0E4722';
+    strokes.forEach(function(st){
+      if (!st.length) return;
+      g.beginPath(); g.moveTo(st[0][0] * w, st[0][1] * h);
+      if (st.length === 1) g.lineTo(st[0][0] * w + 0.5, st[0][1] * h + 0.5);
+      for (var i = 1; i < st.length; i++) g.lineTo(st[i][0] * w, st[i][1] * h);
+      g.stroke();
+    });
+  }
+  function redraw() {
+    var r = fit();
     if (!r) return;
-    if (img) {
-      var i = new Image();
-      i.onload = function(){ ctx.drawImage(i, 0, 0, r.width, r.height); pending = null; };
-      i.src = img;
-    }
+    ctx.clearRect(0, 0, r.width, r.height);
+    paint(canvas, ctx, r.width, r.height, 2.2);
   }
   function pt(e) {
     var r = canvas.getBoundingClientRect();
-    var s = e.touches ? e.touches[0] : e;
-    return { x: s.clientX - r.left, y: s.clientY - r.top };
+    var s2 = e.touches ? e.touches[0] : e;
+    return [Math.min(1, Math.max(0, (s2.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (s2.clientY - r.top) / r.height))];
   }
   function start(e) {
     e.preventDefault();
     if (id === 'sig-customer' && !acksDone()) { $('ack-note').style.display = 'block'; return; }
-    if (!canvas.width || canvas.width < 10) reset();
-    drawing = true; dirty = true;
-    var p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
+    if (id === 'sig-customer' && state.finishRequested) return;
+    redraw();
+    drawing = true;
+    cur = [pt(e)]; strokes.push(cur);
+    var r = canvas.getBoundingClientRect();
+    ctx.beginPath(); ctx.moveTo(cur[0][0] * r.width, cur[0][1] * r.height);
   }
-  function move(e) { if (!drawing) return; e.preventDefault(); var p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+  function move(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    var p = pt(e); cur.push(p);
+    var r = canvas.getBoundingClientRect();
+    ctx.lineTo(p[0] * r.width, p[1] * r.height); ctx.stroke();
+  }
   function stop() {
     if (!drawing) return;
-    drawing = false;
+    drawing = false; cur = null;
     if (!state.signedAt[id]) state.signedAt[id] = new Date().toISOString();
     refresh(); save();
   }
+  function points() { return strokes.reduce(function(n, st){ return n + st.length; }, 0); }
 
   canvas.addEventListener('mousedown', start);
   canvas.addEventListener('mousemove', move);
@@ -2538,29 +2570,33 @@ function initPad(id) {
   canvas.addEventListener('touchcancel', stop);
 
   var t;
-  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(size, 150); });
-  window.addEventListener('orientationchange', function(){ clearTimeout(t); t = setTimeout(size, 300); });
-  reset();
+  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(redraw, 150); });
+  window.addEventListener('orientationchange', function(){ clearTimeout(t); t = setTimeout(redraw, 300); });
+  /* Size the box the moment it comes on screen (it may be hidden when the page loads) */
+  if (window.IntersectionObserver) new IntersectionObserver(function(en){ if (en[0].isIntersecting) redraw(); }).observe(canvas);
+  redraw();
 
   return {
     clear: function() {
-      var r = canvas.getBoundingClientRect();
-      ctx.clearRect(0, 0, r.width, r.height);
-      dirty = false; pending = null;
+      if (id === 'sig-customer' && state.finishRequested) return;
+      strokes = []; redraw();
       delete state.signedAt[id];
       refresh(); save();
     },
-    restore: function(data) { pending = data; dirty = true; size(); },
-    redraw: function() { if (dirty) size(); },
-    isSigned: function() { return dirty; },
+    /* Saved drafts: v17 keeps strokes. An older draft only had a picture, which cannot be trusted, so it is dropped. */
+    restore: function(data) { if (Array.isArray(data)) { strokes = data; redraw(); } },
+    strokes: function() { return strokes; },
+    redraw: redraw,
+    /* Signed means a real mark: at least 8 points in total, not a stray tap */
+    isSigned: function() { return points() >= 8; },
+    /* A fresh picture of the signature for the PDF, drawn from the strokes at a fixed size */
     data: function() {
-      if (!dirty) return '';
-      if (pending) return pending;
+      if (!points()) return '';
       var out = document.createElement('canvas');
-      out.width = canvas.width; out.height = canvas.height;
+      out.width = 900; out.height = 300;
       var o = out.getContext('2d');
-      o.fillStyle = '#ffffff'; o.fillRect(0, 0, out.width, out.height);
-      o.drawImage(canvas, 0, 0);
+      o.fillStyle = '#ffffff'; o.fillRect(0, 0, 900, 300);
+      paint(out, o, 900, 300, 5);
       return out.toDataURL('image/png');
     }
   };
@@ -3331,15 +3367,17 @@ function makePDF(d) {
   function slot(x, lab, who, when, pad) {
     label(lab, x, y);
     var top = y + 3;
-    if (pad.isSigned()) { try { doc.addImage(pad.data(), 'PNG', x, top, half, sigH); } catch (e) {} }
+    var img = pad.data();
+    if (img) { try { doc.addImage(img, 'PNG', x, top, half, half / 3 > sigH ? sigH : half / 3); } catch (e) {} }
     doc.setDrawColor.apply(doc, C.hairline); doc.setLineWidth(0.3);
     doc.line(x, top + sigH + 1, x + half, top + sigH + 1);
     doc.setFontSize(8); doc.setTextColor.apply(doc, C.sub);
-    doc.text(who, x, top + sigH + 6, { maxWidth: half });
-    if (when) { doc.setTextColor.apply(doc, C.fine); doc.text('Signed ' + when, x, top + sigH + 10.5, { maxWidth: half }); }
+    var wl = doc.splitTextToSize(who, half);
+    doc.text(wl, x, top + sigH + 6);
+    if (when) { doc.setTextColor.apply(doc, C.fine); doc.text('Signed ' + when, x, top + sigH + 6 + wl.length * 3.6 + 1); }
   }
   slot(PG.m, 'Builder signature', d.builder || 'Thermal Living Limited, trading as Barrel Sauna UK', stamp(d.signedB), pads['sig-builder']);
-  slot(PG.m + half + 10, 'Owner signature', ((state.signer.name || '').trim() || d.name || 'Customer') + ' (owner)', stamp(d.signedC), pads['sig-customer']);
+  slot(PG.m + half + 10, 'Owner signature', ((state.signer.name || '').trim() || d.name || 'Customer') + ' (Owner)', stamp(d.signedC), pads['sig-customer']);
   y += sigH + 20;
   doc.setFontSize(8); doc.setTextColor.apply(doc, C.fine);
   doc.text('Reference ' + (d.order || 'not given'), PG.m, y);
@@ -3476,6 +3514,7 @@ function unsentPhotos() {
 
 function maybeAutoSave() {
   if (saving || state.finished.sent || state.saveFailed) return;
+  if (!state.finishRequested) return;
   if (!signed('sig-customer') || !webhookReady()) return;
   if (validate().length) return;
   doSave();
@@ -3491,7 +3530,7 @@ function doSave() {
     saving = false;
     state.recordUrl = url || state.recordUrl;
     state.finished.sent = true; state.saveFailed = false;
-    refresh(); save();
+    refresh(); save(); renderSavedBand();
     var unsent = unsentPhotos();
     if (!url) { setStatus('Saved to GHL, but the PDF did not upload. Download it below and attach it by hand.', 'bad'); showFallback(true); }
     else if (unsent) { setStatus('Saved to GHL. ' + unsent + ' photo' + (unsent > 1 ? 's are' : ' is') + ' still sending. Keep this page open until they show as saved.', 'ok'); }
@@ -3526,6 +3565,29 @@ function queueUpdate() {
 });
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'hidden' && updateTimer) { clearTimeout(updateTimer); updateTimer = null; sendUpdate(true); }
+});
+
+/* Sign and finish (section 13): the only thing that builds the PDF and sends the signed record */
+function renderSavedBand() {
+  var band = $('saved-band');
+  if (!band) return;
+  if (!state.finishRequested || mode !== 'customer') { band.className = 'savedband'; return; }
+  var cls = 'savedband show', txt;
+  if (state.finished.sent) txt = 'Saved. Your signed record is in our system' + (state.finished.emailed ? ' and your copy has been emailed.' : '. Your copy is on its way by email.');
+  else if (state.saveFailed) { cls += ' bad'; txt = 'Not saved yet: no signal. Keep this page open, it will try again, or tap Send again at the bottom.'; }
+  else { cls += ' wait'; txt = 'Saving your signed record...'; }
+  band.className = cls; $('saved-txt').textContent = txt;
+}
+$('btn-finish').addEventListener('click', function(){
+  var note = $('finish-note');
+  if (!signed('sig-customer')) { note.textContent = 'Your signature did not come through. Please sign in the box above.'; note.style.display = 'block'; return; }
+  var missing = validate();
+  if (missing.length) { note.textContent = 'Still needed: ' + missing.join(', ') + '.'; note.style.display = 'block'; return; }
+  note.style.display = 'none';
+  state.finishRequested = true;
+  state.signedAt['sig-customer'] = new Date().toISOString();
+  refresh(); save();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 /* Fallback button, only shown after a failed send */
