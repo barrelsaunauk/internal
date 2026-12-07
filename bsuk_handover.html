@@ -5,30 +5,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;700&display=swap" rel="stylesheet">
+<!-- v15: Millie style layer -->
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root {
-  --ground: #16261C;
-  --forest-deep: #1F3D28;
-  --forest: #2B5336;
-  --mid: #417C51;
-  --sage: #50795F;
-  --sage-pale: #8fae86;
-  --honey: #C08B41;
-  --honey-d: #b07d38;
-  --honey-l: #D6A868;
-  --tint: #dbe7dd;
-  --tint-l: #eef4ef;
-  --ink: #3A4240;
-  --ink-l: #5C6663;
-  --body-dark: #dfe9df;
-  --dead: #8a938f;
-  --dead-border: #c9cfcb;
-  --hairline: rgba(65,124,81,0.30);
-  --rule-soft: rgba(65,124,81,0.12);
-  --shadow: 0 10px 30px rgba(22,38,28,0.12);
-  --face: 'Poppins', Arial, Helvetica, sans-serif;
+  --ground: #0B2E27;
+  --forest-deep: #0E4722;
+  --forest: #0E4722;
+  --mid: #2F6B45;
+  --sage: #6B6656;
+  --sage-pale: #B9CBC2;
+  --honey: #C9A23F;
+  --honey-d: #B8912F;
+  --honey-l: #F3DFA0;
+  --kick: #8A6A1C;
+  --tint: #E9E2D0;
+  --tint-l: #F1ECDF;
+  --ink: #2B2B26;
+  --ink-l: #5A574D;
+  --body-dark: #B9CBC2;
+  --dead: #948E80;
+  --dead-border: #D8D1C1;
+  --hairline: #D8D1C1;
+  --rule-soft: #E7E1D3;
+  --shadow: none;
+  --face: Lato, Arial, Helvetica, sans-serif;
+  --serif: 'Crimson Pro', Georgia, 'Times New Roman', serif;
   --pad: 28px;
 }
 
@@ -52,7 +55,7 @@ body {
   display: flex;
   align-items: flex-end;
   background:
-    linear-gradient(180deg, rgba(22,38,28,0.42) 0%, rgba(22,38,28,0.18) 45%, rgba(22,38,28,0.88) 100%),
+    linear-gradient(180deg, rgba(11,46,39,0.45) 0%, rgba(11,46,39,0.20) 45%, rgba(11,46,39,0.90) 100%),
     url('https://assets.cdn.filesafe.space/J378Bt0d7JvG2rXks3zo/media/6aa5d13449f830e49beed1bd.jpg') center 35% / cover no-repeat,
     var(--forest-deep);
 }
@@ -304,6 +307,13 @@ select.input {
 .safetyband .label { color: #B3261E; }
 .safetyband li { margin: 6px 0 0 18px; font-weight: 700; color: #16261C; }
 .shot__why { margin-top: 8px; font-size: 13px; padding: 10px 12px; }
+.savestrip { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 0 0 18px; }
+.savestrip div { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px; text-align: center; font-size: 12px; font-weight: 700; color: var(--sage); }
+.savestrip div.on { background: var(--tint); border-color: var(--tint); color: var(--forest-deep); }
+.savestrip div span { display: block; font-size: 16px; margin-bottom: 2px; }
+.roadbox { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+.roadnote { margin-top: 16px; }
+.roadnote .warn { border-left: 4px solid #B3261E; background: #fbe9e7; border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-weight: 700; color: #B3261E; }
 .snag__kill {
   font-family: var(--face); font-size: 18px; color: var(--dead); background: #fff;
   border: 1px solid var(--hairline); border-radius: 50%; width: 46px; height: 46px; flex: 0 0 46px;
@@ -553,6 +563,77 @@ body.m-customer.c-signed .after-sign { display: block; }
   .hero h1 { font-size: 28px; }
   .toggle button { font-size: 12px; padding: 12px 2px; }
 }
+
+/* ================= MILLIE STYLE LAYER (v15) ================= */
+body { background: #E7E2D6; font-weight: 400; color: var(--ink); }
+.input, select.input, textarea.input { font-weight: 400; background: #fff; }
+.hero h1, .sec h2, .dark h3, .panel .focal, .cover__cell .v, .strip__cell .n, .foot__signoff {
+  font-family: var(--serif); font-weight: 500; letter-spacing: 0;
+}
+.hero h1 { font-size: 50px; line-height: 1.05; }
+.hero h1 span, .dark h3 span { color: var(--honey-l); }
+.hero__dash { background: var(--honey); }
+.hero__kicker, .dark .kicker, .journey__lab { color: var(--honey-l); letter-spacing: 0.18em; }
+.sec h2 { font-size: 32px; line-height: 1.1; color: var(--ground); }
+.sec h2 span { color: var(--kick); }
+.kicker { color: var(--kick); letter-spacing: 0.18em; }
+.label, .shots__group, .strip__cell .k { color: var(--kick); letter-spacing: 0.16em; }
+.dark h3 { font-size: 34px; }
+.panel .focal { font-size: 22px; }
+.cover__cell .v { font-size: 21px; }
+.strip__cell .n { font-size: 36px; }
+.foot__signoff { font-size: 20px; }
+
+/* square everything rectangular, like the emails */
+.card, .input, .restore, .switchjob, .modes, .modes button, .toggle button, .paypill, .payband,
+.waitlabel, .opt2 button, .suggest, .specsrc, .chips button, .eltag, .elecnote, .elecrule, .wcard,
+.snag, .opt3 button, .stopband, .safetyband, .savestrip div, .roadnote .warn, .strip__cell, .panel,
+.cover__cell, .choice button, .doc, .sigpad, .signed, .btn, .handoff, .incentive, .foot, .foot__sig,
+.foot__sig img, .shot__frame, .shot__skip, .chip { border-radius: 0 !important; }
+
+.card { background: #FAF8F3; border: 1px solid var(--hairline); box-shadow: none; }
+.bar { background: rgba(250,248,243,0.97); border-bottom: 1px solid var(--hairline); }
+.modes { background: var(--tint-l); border: 1px solid var(--hairline); }
+.modes button.on { background: var(--forest-deep); }
+.sec__num { background: var(--forest-deep); font-family: var(--serif); font-size: 17px; font-weight: 500; }
+.steps .sd { background: var(--tint); color: var(--ground); }
+.steps button.now .sd { background: var(--honey); color: var(--ground); }
+
+/* panels: cream with a gold left edge */
+.panel, .switchjob, .specsrc, .suggest, .cover__cell, .doc, .signed {
+  background: var(--tint-l); border-left: 3px solid var(--honey);
+}
+.panel--clean { border-left-color: var(--mid); }
+.wcard { background: #FAF8F3; border: 1px solid var(--hairline); box-shadow: none; }
+.wcard__disc { background: var(--forest-deep); }
+.strip__cell, .snag { background: #FAF8F3; }
+
+/* buttons: square, letterspaced caps, like Millie's */
+.btn {
+  background: var(--honey); color: var(--ground); font-size: 12px; letter-spacing: 0.16em;
+  text-transform: uppercase; padding: 17px 26px; line-height: 1.2;
+}
+.btn:hover { background: var(--honey-d); color: var(--ground); }
+.btn:disabled { background: var(--dead-border); color: var(--dead); }
+.btn--ghost { background: transparent; color: var(--forest-deep); border: 1px solid var(--forest-deep); }
+.btn--ghost:hover { background: var(--tint-l); }
+.btn--sm { padding: 11px 16px; font-size: 11px; }
+.dark .btn--ghost { color: #fff; border-color: var(--honey-l); }
+.toggle button.on-fail { background: var(--honey); border-color: var(--honey); color: var(--ground); }
+.toggle button.on-nt { background: #FBF3DC; border-color: var(--honey); color: var(--kick); }
+.stars button.on { color: var(--honey); }
+.out li:before { background: var(--honey); }
+.input:focus { border-color: var(--forest-deep); box-shadow: 0 0 0 3px rgba(14,71,34,0.10); }
+.tickline input { border-color: var(--forest-deep); border-radius: 0; }
+.tickline input:checked { background: var(--forest-deep); }
+
+/* dark bands and footer */
+.dark { background: var(--ground); }
+.journey__disc { background: var(--forest-deep); }
+.journey__cell.on .journey__disc { background: var(--honey); box-shadow: 0 0 0 6px rgba(201,162,63,0.18); }
+.foot__dom, .foot__legal { color: var(--body-dark); }
+.foot a { color: var(--honey-l); }
+.foot__sig { border-color: rgba(185,203,194,0.35); }
 </style>
 </head>
 <body class="m-builder">
@@ -674,6 +755,10 @@ body.m-customer.c-signed .after-sign { display: block; }
       <span class="paypill wait" id="pay-pill"><span class="dot"></span><span id="pay-word">Checking with the office...</span></span>
       <p class="payinfo" id="pay-info">Only the office can release a job for use, in GHL. The builder cannot change this.</p>
       <button class="paylink" id="pay-again" type="button">Check again</button>
+      <div class="roadbox" id="road" style="display:none;">
+        <span class="paypill wait" id="road-pill"><span class="dot"></span><span id="road-word">Road approval</span></span>
+        <p class="payinfo" id="road-info"></p>
+      </div>
     </div>
   </section>
 
@@ -768,7 +853,7 @@ body.m-customer.c-signed .after-sign { display: block; }
       <p class="label">Builder signature</p>
       <canvas class="sigpad" id="sig-builder"></canvas>
       <div class="sigbar">
-        <p class="fine">Signed on behalf of Thermal Living Limited, trading as Barrel Sauna UK</p>
+        <p class="fine">Builder, signing on behalf of Thermal Living Limited, trading as Barrel Sauna UK</p>
         <button class="btn btn--ghost btn--sm" data-clear="sig-builder" type="button">Clear</button>
       </div>
     </div>
@@ -808,10 +893,11 @@ body.m-customer.c-signed .after-sign { display: block; }
         <p class="label">Waiting for the customer</p>
         <p class="focal">Nothing to tap. The record saves itself the moment the customer signs.</p>
       </div>
-      <p class="prose">When the customer signs, the full record goes to their contact in GHL and the PDF goes in their folder with the photos. Anything they add afterwards, like a review or a referral, follows on its own.</p>
+      <p class="prose">When the customer signs, the full record goes to their contact in GHL, the PDF goes in their folder with the photos, and the customer and info@ get their copies by email. Anything they add afterwards, like a rating or a referral, follows on its own.</p>
+      <div class="savestrip" data-savestrip></div>
       <button class="btn" id="btn-save" type="button" style="width:100%; display:none;">Send again</button>
       <div class="status" id="status"><p></p></div>
-      <p class="fine" id="pdf-fallback" style="display:none; text-align:center; margin-top:10px;"><a href="#" id="btn-pdf" style="color:#1F3D28; font-weight:700;">Download the PDF instead</a></p>
+      <p class="fine" id="pdf-fallback" style="display:none; text-align:center; margin-top:10px;"><a href="#" id="btn-pdf" style="color:#0E4722; font-weight:700;">Download the PDF instead</a></p>
     </div>
     <p class="fine" style="text-align:center; margin-top:24px;"><a href="#" id="btn-reset" style="color:#8a938f;">Reset the form for a new job</a></p>
   </section>
@@ -841,6 +927,7 @@ body.m-customer.c-signed .after-sign { display: block; }
       <div class="strip" id="strip"></div>
       <div id="outstanding" style="margin-top:20px;"></div>
       <div class="elecnote" id="elecnote"></div>
+      <div class="roadnote" id="roadnote"></div>
     </div>
     <div class="card">
       <p class="label">Your cover</p>
@@ -888,11 +975,17 @@ body.m-customer.c-signed .after-sign { display: block; }
       <div class="docs" id="docs"></div>
       <p class="label" style="margin-top:24px;">Before you sign, please confirm</p>
       <div id="acks"></div>
-      <p class="label" style="margin-top:24px;">Your signature</p>
+      <p class="label" style="margin-top:24px;">Anything you disagree with, or think we missed?</p>
+      <textarea class="input" id="c-comments" rows="3" placeholder="Optional. Anything you write here goes straight to our office."></textarea>
+      <div class="grid" style="margin-top:18px;">
+        <div class="field"><p class="label">Your full name (owner)</p><input class="input" id="c-signer" type="text" placeholder="Full name"></div>
+        <div class="field"><p class="label">Email for your copy</p><input class="input" id="c-email" type="email" placeholder="name@example.com"></div>
+      </div>
+      <p class="label" style="margin-top:6px;">Your signature</p>
       <canvas class="sigpad" id="sig-customer"></canvas>
-      <p class="fine" id="ack-note" style="display:none; color:#C08B41; font-weight:700; margin-top:8px;">Please tick all five boxes above before signing.</p>
+      <p class="fine" id="ack-note" style="display:none; color:#8A6A1C; font-weight:700; margin-top:8px;">Please tick all five boxes above before signing.</p>
       <div class="sigbar">
-        <p class="fine">Signed by the customer</p>
+        <p class="fine">Signed by the owner</p>
         <button class="btn btn--ghost btn--sm" data-clear="sig-customer" type="button">Clear</button>
       </div>
     </div>
@@ -948,10 +1041,9 @@ body.m-customer.c-signed .after-sign { display: block; }
       <div><p class="kicker">Your copy</p><h2>Keep your <span>record</span></h2></div>
     </div>
     <div class="card">
-      <p class="prose">We will email you your handover record, with everything we checked, both signatures and the photos of your build.</p>
-      <div class="field"><p class="label">Your email</p><input class="input" id="c-email" type="email" placeholder="name@example.com"></div>
-      <button class="btn" id="btn-email" type="button" style="width:100%; margin-top:18px;">Email me a copy</button>
-      <div class="status" id="c-status"><p></p></div>
+      <div class="savestrip" data-savestrip></div>
+      <p class="prose">Your signed handover record, your warranty terms and your aftercare handbook are emailed to you automatically once you have signed.</p>
+      <p class="focal" id="copy-to"></p>
     </div>
     <div class="dark handoff">
       <div class="inner">
@@ -1044,9 +1136,9 @@ var CHECKIN_DAYS = 42;
    PDF COLOURS
    ========================================================= */
 var C = {
-  ground: [22, 38, 28], forestDeep: [31, 61, 40], mid: [65, 124, 81], sage: [80, 121, 95],
-  sagePale: [143, 174, 134], honey: [192, 139, 65], honeyL: [214, 168, 104],
-  body: [58, 66, 64], sub: [92, 102, 99], fine: [138, 147, 143], panel: [238, 244, 239], hairline: [219, 231, 221]
+  ground: [11, 46, 39], forestDeep: [14, 71, 34], mid: [47, 107, 69], sage: [138, 106, 28],
+  sagePale: [185, 203, 194], honey: [201, 162, 63], honeyL: [243, 223, 160], kick: [138, 106, 28],
+  body: [43, 43, 38], sub: [90, 87, 77], fine: [148, 142, 128], panel: [241, 236, 223], hairline: [216, 209, 193]
 };
 
 /* =========================================================
@@ -1278,7 +1370,8 @@ function blank() {
     site: { incl: {}, unloadBy: '', arrangedBy: '', controlledBy: '', contractor: '', point: '',
             condBefore: '', condBeforeNote: '', condAfter: '', condAfterNote: '', incident: '', incidentNote: '', positionedBy: '',
             access: '', accessNote: '', base: '', baseNote: '', position: '', positionNote: '' },
-    stop: { reason: '', note: '', sent: false, at: '' }
+    stop: { reason: '', note: '', sent: false, at: '' },
+    signer: { name: '', comments: '' }
   };
 }
 var state = blank();
@@ -1789,6 +1882,7 @@ function setMode(m) {
   $('tab-builder').classList.toggle('on', m === 'builder');
   $('tab-customer').classList.toggle('on', m === 'customer');
   if (m === 'customer' && !$('c-email').value) $('c-email').value = $('f-email').value;
+  if (m === 'customer' && !$('c-signer').value) { $('c-signer').value = $('f-name').value; state.signer.name = $('f-name').value; }
   if (m === 'customer') { renderStrip(); renderOutstanding(); renderBuilderSigned(); renderCover(); }
   renderHero();
   refresh();
@@ -1873,6 +1967,7 @@ function refresh() {
   document.body.classList.toggle('c-signed', cs);
   $('save-wait').style.display = cs ? 'none' : 'block';
   $('btn-save').style.display = (cs && state.saveFailed) ? 'block' : 'none';
+  renderSaveStrip(); renderCopyTo(); renderRoad();
   if (!booting) maybeAutoSave();
   renderSteps();
 }
@@ -2238,6 +2333,8 @@ function paintCustomerInputs() {
   $('r-phone').value = state.referral.phone || '';
   $('r-ok').checked = !!state.referral.ok;
   $('c-email').value = state.copyEmail || $('f-email').value || '';
+  $('c-signer').value = state.signer.name || $('f-name').value || '';
+  $('c-comments').value = state.signer.comments || '';
 }
 
 /* =========================================================
@@ -2255,7 +2352,7 @@ function initPad(id) {
     canvas.width = Math.round(r.width * dpr);
     canvas.height = Math.round(r.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1F3D28';
+    ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0E4722';
     return r;
   }
   var pending = null;
@@ -2377,12 +2474,38 @@ function checkPayment() {
   }).then(function(r){ return r.json(); }).then(function(j){
     if (!j || !j.ok) throw new Error((j && j.error) || 'failed');
     PAY = { state: 'done', released: !!j.released, verifiedBy: j.verifiedBy || '', verifiedAt: j.verifiedAt || '', exception: !!j.exception };
+    ROAD = j.road || null;
   }).catch(function(){
     PAY = { state: 'error', released: false };
   }).then(function(){ renderPay(); renderChecks(); renderWalkthrough(); save(); });
 }
 $('pay-again').addEventListener('click', checkPayment);
 
+/* Section 9: road approval for trailers, set by the office in GHL. The builder only sees it. */
+var ROAD = null;
+function isTrailer() {
+  var keys = [$('f-product').value].concat(state.extraProducts || []);
+  return keys.indexOf('mobile-trailer') > -1 || !!(state.addons && state.addons.trailer);
+}
+function roadLine() {
+  if (!ROAD) return 'Not checked';
+  return (ROAD.cleared ? 'Cleared for the road: ' : 'NOT cleared for the road: ') + ROAD.status +
+    (ROAD.checkedBy ? ', checked by ' + ROAD.checkedBy + (ROAD.checkedAt ? ' on ' + ROAD.checkedAt : '') : '');
+}
+function renderRoad() {
+  var on = isTrailer();
+  $('road').style.display = on ? 'block' : 'none';
+  var note = $('roadnote');
+  if (!on) { note.innerHTML = ''; return; }
+  var ok = !!(ROAD && ROAD.cleared);
+  $('road-pill').className = 'paypill ' + (ok ? 'ok' : ROAD ? 'no' : 'wait');
+  $('road-word').textContent = ok ? 'Cleared for the road' : ROAD ? 'Not cleared for the road' : 'Road approval: checking';
+  $('road-info').innerHTML = ok
+    ? 'Road approval (IVA) ' + esc(ROAD.status.toLowerCase()) + ', checked by <strong>' + esc(ROAD.checkedBy) + '</strong> on <strong>' + esc(ROAD.checkedAt) + '</strong>.'
+    : 'The office has not confirmed road approval (IVA) in GHL yet. The trailer must not be towed on the road until it is cleared. Only the office can clear it.';
+  note.innerHTML = '<p class="label">Towing your trailer</p><p class="prose" style="margin:0;">Once your trailer is handed over, safe towing, loading, roadworthiness and the right licence and towing vehicle are your responsibility. Section 10 of your aftercare handbook has the checks to do before every journey.</p>' +
+    (ok ? '' : '<div class="warn">Please do not tow it on the road until we confirm its road approval.</div>');
+}
 function payLine() {
   if (PAY.released) return 'Released, verified by ' + PAY.verifiedBy + ' on ' + PAY.verifiedAt + (PAY.exception ? ' (approved exception)' : '');
   return 'Not released at time of handover';
@@ -2614,7 +2737,7 @@ function invoiceHtml() {
   }).join('');
   if (links) return '<div style="margin:0 0 12px;">' + links + '</div>';
   if (!state.spec.loaded || !CONTACT_ID) return '';
-  return '<p style="margin:0 0 8px; color:#C08B41; font-weight:700;">No statement of work uploaded in GHL yet. Check against the estimate below and ask the office for the statement of work.</p>';
+  return '<p style="margin:0 0 8px; color:#8A6A1C; font-weight:700;">No statement of work uploaded in GHL yet. Check against the estimate below and ask the office for the statement of work.</p>';
 }
 function specSnagText(l) { return 'Spec: ' + (l.label ? l.label + ', ' : '') + (l.value || 'line') + ' (missing or wrong)'; }
 function renderSpec() {
@@ -2746,6 +2869,8 @@ function validate() {
   var noShots = requiredShots().filter(function(s){ return !shotDone(s.id); }).length;
   if (noShots) missing.push(noShots + ' required photo' + (noShots > 1 ? 's' : ''));
   if (!signed('sig-builder')) missing.push('builder signature');
+  if (!(state.signer.name || '').trim()) missing.push('the owner\'s name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(copyEmail())) missing.push('an email for the customer copy');
   var noAck = ACKS.filter(function(a){ return !state.acks[a.id]; }).length;
   if (noAck) missing.push(noAck + ' customer confirmation' + (noAck > 1 ? 's' : ''));
   if (!signed('sig-customer')) missing.push('customer signature');
@@ -2851,8 +2976,8 @@ function makePDF(d) {
   }
   function section(txt) {
     room(14);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, C.forestDeep);
-    doc.text(txt.toUpperCase(), PG.m, y, { charSpace: 0.7 });
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, C.kick);
+    doc.text(txt.toUpperCase(), PG.m, y, { charSpace: 1.1 });
     doc.setFont('helvetica', 'normal');
     y += 2.5;
     doc.setDrawColor.apply(doc, C.hairline); doc.setLineWidth(0.25);
@@ -2908,11 +3033,11 @@ function makePDF(d) {
   doc.rect(0, 0, PG.w, 60, 'F');
   if (logoData) { try { doc.addImage(logoData, 'PNG', PG.m, 10, 26, 26); } catch (e) {} }
   else { doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(255, 255, 255); doc.text('BARREL SAUNA UK', PG.m, 22, { charSpace: 1.2 }); }
-  doc.setFillColor.apply(doc, C.honeyL);
+  doc.setFillColor.apply(doc, C.honey);
   doc.rect(PG.m, 41, 14, 0.6, 'F');
   doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor.apply(doc, C.honeyL);
   doc.text('HANDOVER SIGN-OFF', PG.m, 46.5, { charSpace: 1.6 });
-  doc.setFontSize(19); doc.setTextColor(255, 255, 255);
+  doc.setFont('times', 'normal'); doc.setFontSize(23); doc.setTextColor(255, 255, 255);
   doc.text('Build Completion Record', PG.m, 54.5);
   doc.setFont('helvetica', 'normal');
   footer();
@@ -2925,6 +3050,7 @@ function makePDF(d) {
   pair('Email', d.email, 'Phone', d.phone);
   full('Install address', d.address);
   full('Payment', payLine());
+  if (isTrailer()) full('Road approval', roadLine());
   y += 3;
 
   if (d.site.length) {
@@ -2936,9 +3062,9 @@ function makePDF(d) {
   /* outcome */
   room(26);
   doc.setFillColor.apply(doc, C.panel); doc.rect(PG.m, y, CW, 20, 'F');
-  doc.setFillColor.apply(doc, C.forestDeep); doc.rect(PG.m, y, 1.1, 20, 'F');
+  doc.setFillColor.apply(doc, C.honey); doc.rect(PG.m, y, 1.1, 20, 'F');
   label('Handover outcome', PG.m + 6, y + 7);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.setTextColor.apply(doc, C.forestDeep);
+  doc.setFont('times', 'normal'); doc.setFontSize(15); doc.setTextColor.apply(doc, C.ground);
   var n = d.snags.length + d.failsOnly.length;
   doc.text(d.status === 'Clean' ? 'Clean handover, nothing outstanding' : n + ' item' + (n === 1 ? '' : 's') + ' outstanding', PG.m + 6, y + 14.5);
   doc.setFont('helvetica', 'normal');
@@ -3008,7 +3134,7 @@ function makePDF(d) {
   if (d.notes) { section('Notes'); para(d.notes); y += 3; }
 
   /* contact sheet */
-  var sheet = shotsFor(d.productKey).concat([CUST_SHOT]).filter(function(s){ return THUMBS[s.id] && shotDone(s.id) && state.photos[s.id].status !== 'skip'; });
+  var sheet = shotsFor(d.productKey).concat([CUST_SHOT]).concat(cleanSnags().filter(function(x){ return x.id; }).map(snagShot)).filter(function(s){ return THUMBS[s.id] && shotDone(s.id) && state.photos[s.id].status !== 'skip'; });
   var skipped = shotsFor(d.productKey).filter(function(s){ return state.photos[s.id] && state.photos[s.id].status === 'skip'; });
   if (sheet.length || skipped.length) {
     page();
@@ -3033,10 +3159,14 @@ function makePDF(d) {
       doc.text(doc.splitTextToSize(s.label, cw), x, y + ch + 4);
     });
     if (sheet.length) y += ch + 14;
-    skipped.forEach(function(s){ para(s.label + ': not possible on this site.', C.sub); });
+    skipped.forEach(function(s){ para(s.label + ': could not be taken (' + (state.photos[s.id].reason || 'no reason given') + ').', C.sub); });
   }
 
   /* sign-off */
+  if (y + 80 > PG.h - 22) page();
+  section('Customer comments');
+  para((state.signer.comments || '').trim() || 'None recorded.', (state.signer.comments || '').trim() ? C.body : C.sub);
+  y += 3;
   if (y + 80 > PG.h - 22) page();
   section('Sign-Off');
   para('Both parties confirm the unit has been delivered, checked and handed over in the condition recorded on this form, with any items listed above still outstanding.');
@@ -3053,7 +3183,7 @@ function makePDF(d) {
     if (when) { doc.setTextColor.apply(doc, C.fine); doc.text('Signed ' + when, x, top + sigH + 10.5, { maxWidth: half }); }
   }
   slot(PG.m, 'Builder signature', d.builder || 'Thermal Living Limited, trading as Barrel Sauna UK', stamp(d.signedB), pads['sig-builder']);
-  slot(PG.m + half + 10, 'Customer signature', d.name || 'Customer', stamp(d.signedC), pads['sig-customer']);
+  slot(PG.m + half + 10, 'Owner signature', ((state.signer.name || '').trim() || d.name || 'Customer') + ' (owner)', stamp(d.signedC), pads['sig-customer']);
   y += sigH + 20;
   doc.setFontSize(8); doc.setTextColor.apply(doc, C.fine);
   doc.text('Reference ' + (d.order || 'not given'), PG.m, y);
@@ -3110,7 +3240,16 @@ function payload(d, event, pdfUrl, extra) {
     ack_warranty_received: !!state.acks.warranty, ack_aftercare_received: !!state.acks.aftercare,
     ack_warranty_terms_agreed: !!state.acks.agree, ack_care_responsibility: !!state.acks.care,
     ack_statutory_rights: !!state.acks.rights,
-    submitted_at: new Date().toISOString()
+    submitted_at: new Date().toISOString(),
+    customer_comments: (state.signer.comments || '').trim(),
+    customer_signer_name: (state.signer.name || '').trim(),
+    customer_signer_role: 'Owner',
+    signer_device: (navigator.userAgent || '').slice(0, 160),
+    copy_email: copyEmail(),
+    warranty_url: DOCS.warranty.url, aftercare_url: DOCS.aftercare.url,
+    payment_line: payLine(),
+    road_approval: isTrailer() ? roadLine() : '',
+    walkthrough_summary: Object.keys(state.walkthrough).map(function(k){ return k + ': ' + (state.walkthrough[k] || 'not answered'); }).join(' | ')
   };
   body.key = UPLOAD_KEY;
   body.snag_list = d.snags;
@@ -3186,9 +3325,10 @@ function doSave() {
   saving = true;
   setStatus('Saving the record to GHL...', 'wait');
   (state.recordUrl ? Promise.resolve(state.recordUrl) : uploadRecord(d)).catch(function(){ return ''; }).then(function(url){
-    return postWebhook(payload(d, 'handover_complete', url)).then(function(){ return url; });
+    return postWebhook(payload(d, 'handover_complete', url)).then(function(j){ if (j && j.emailed) state.finished.emailed = true; return url; });
   }).then(function(url){
     saving = false;
+    state.recordUrl = url || state.recordUrl;
     state.finished.sent = true; state.saveFailed = false;
     refresh(); save();
     var unsent = unsentPhotos();
@@ -3317,34 +3457,22 @@ $('btn-builder-submit').addEventListener('click', function(){
   });
 });
 
-/* CUSTOMER: email me a copy */
-function cStatus(msg, kind) {
-  var el = $('c-status');
-  el.className = 'status' + (kind ? ' status--' + kind : '');
-  el.querySelector('p').textContent = msg;
+/* CUSTOMER: owner name, comments and the email for their copy (sections 13 and 16) */
+$('c-email').addEventListener('input', function(){ state.copyEmail = this.value; renderCopyTo(); save(); });
+$('c-signer').addEventListener('input', function(){ state.signer.name = this.value; refresh(); save(); });
+$('c-comments').addEventListener('input', function(){ state.signer.comments = this.value; save(); });
+function copyEmail() { return (state.copyEmail || $('f-email').value || '').trim(); }
+function renderCopyTo() {
+  var em = copyEmail();
+  $('copy-to').textContent = state.finished.emailed ? 'Sent to ' + em + '. Check your junk folder if it is not in your inbox.' : (em ? 'Going to ' + em : 'Add your email above, before you sign.');
 }
-$('c-email').addEventListener('input', function(){ state.copyEmail = this.value; save(); });
-$('btn-email').addEventListener('click', function(){
-  var em = $('c-email').value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { cStatus('Please check your email address.', 'bad'); return; }
-  if (!signed('sig-customer')) { cStatus('Please sign above first.', 'bad'); return; }
-  if (!webhookReady()) { cStatus('We are not connected just now. Your builder will make sure a copy reaches you.', 'bad'); return; }
-  var d = collect();
-  var btn = $('btn-email');
-  btn.disabled = true;
-  cStatus('Sending...', 'wait');
-  var go = state.recordUrl ? Promise.resolve(state.recordUrl) : uploadRecord(d).catch(function(){ return ''; });
-  go.then(function(url){
-    return postWebhook(payload(d, 'handover_copy_requested', url, { copy_email: em }));
-  }).then(function(){
-    state.finished.emailed = true; refresh(); save();
-    btn.textContent = 'Sent';
-    cStatus('Sent. Check your inbox in a few minutes, and your junk folder just in case.', 'ok');
-  }).catch(function(){
-    btn.disabled = false;
-    cStatus('That did not go through. Please try again in a moment.', 'bad');
-  });
-});
+function renderSaveStrip() {
+  var inGhl = !!(state.finished.sent || state.builderSubmit.sent);
+  var html = '<div class="on"><span>&#128241;</span>On this phone</div>' +
+    '<div class="' + (inGhl ? 'on' : '') + '"><span>' + (inGhl ? '&#10003;' : '&#8230;') + '</span>In GHL</div>' +
+    '<div class="' + (state.finished.emailed ? 'on' : '') + '"><span>' + (state.finished.emailed ? '&#10003;' : '&#8230;') + '</span>Emailed</div>';
+  document.querySelectorAll('[data-savestrip]').forEach(function(el){ el.innerHTML = html; });
+}
 
 $('btn-reset').addEventListener('click', function(e){
   e.preventDefault();
