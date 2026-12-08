@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
-<!-- v21: record sent before the PDF, time limits, honest saved status, version stamp -->
+<!-- v22: owner name kept when the box fills itself -->
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -1133,7 +1133,7 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
     <p class="foot__signoff">The Barrel Sauna UK Team</p>
     <p class="foot__dom">barrelsaunauk.com &nbsp;&middot;&nbsp; Handcrafted in Wales</p>
     <p class="foot__legal">Thermal Living Limited, trading as Barrel Sauna UK</p>
-    <p class="foot__legal" style="opacity:.6">Form v21</p>
+    <p class="foot__legal" style="opacity:.6">Form v22</p>
     <div class="foot__sig"><img src="https://assets.cdn.filesafe.space/J378Bt0d7JvG2rXks3zo/media/6a96e859fac7854efe0a2fdc.jpeg" alt="Barrel Sauna UK, info@barrelsaunauk.com, +44 2920 676731, WhatsApp +44 7360 274142, www.barrelsaunauk.com"></div>
   </div>
 </footer>
@@ -2567,7 +2567,9 @@ function paintCustomerInputs() {
   $('r-phone').value = state.referral.phone || '';
   $('r-ok').checked = !!state.referral.ok;
   $('c-email').value = state.copyEmail || $('f-email').value || '';
-  $('c-signer').value = state.signer.name || $('f-name').value || '';
+  /* v22: a name the box fills in for the customer must count, or Sign and finish asks for it */
+  if (!(state.signer.name || '').trim() && $('f-name').value.trim()) state.signer.name = $('f-name').value.trim();
+  $('c-signer').value = state.signer.name || '';
   $('c-comments').value = state.signer.comments || '';
 }
 
