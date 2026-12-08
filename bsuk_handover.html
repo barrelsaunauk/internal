@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
-<!-- v20: Save and submit list fix -->
+<!-- v21: record sent before the PDF, time limits, honest saved status, version stamp -->
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -1133,6 +1133,7 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
     <p class="foot__signoff">The Barrel Sauna UK Team</p>
     <p class="foot__dom">barrelsaunauk.com &nbsp;&middot;&nbsp; Handcrafted in Wales</p>
     <p class="foot__legal">Thermal Living Limited, trading as Barrel Sauna UK</p>
+    <p class="foot__legal" style="opacity:.6">Form v21</p>
     <div class="foot__sig"><img src="https://assets.cdn.filesafe.space/J378Bt0d7JvG2rXks3zo/media/6a96e859fac7854efe0a2fdc.jpeg" alt="Barrel Sauna UK, info@barrelsaunauk.com, +44 2920 676731, WhatsApp +44 7360 274142, www.barrelsaunauk.com"></div>
   </div>
 </footer>
@@ -1525,6 +1526,9 @@ function blank() {
     finished: { sent: false, emailed: false },
     recordUrl: '',
     saveFailed: false,
+    pdfDone: false,
+    pdfFailed: false,
+    pdfTries: 0,
     copyEmail: '',
     builderLocked: false,
     builderSubmit: { reason: '', note: '', sent: false, at: '' },
@@ -2160,7 +2164,7 @@ function refresh() {
   $('btn-finish').style.display = state.finishRequested ? 'none' : 'block';
   renderSavedBand();
   $('save-wait').style.display = cs ? 'none' : 'block';
-  $('btn-save').style.display = (cs && state.saveFailed) ? 'block' : 'none';
+  $('btn-save').style.display = (cs && (state.saveFailed || (state.finished.sent && state.pdfFailed))) ? 'block' : 'none';
   renderSaveStrip(); renderCopyTo(); renderRoad();
   if (!booting) maybeAutoSave();
   renderSteps();
@@ -3532,10 +3536,21 @@ function payload(d, event, pdfUrl, extra) {
 
 function webhookReady() { return WEBHOOK_URL.indexOf('PASTE_') !== 0; }
 
+/* A send that takes longer than ms gives up with "timed out", so the page never sits on Saving for ever */
+function fetchT(url, opts, ms) {
+  var ctl = window.AbortController ? new AbortController() : null;
+  if (ctl) opts.signal = ctl.signal;
+  var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, ms);
+  return fetch(url, opts).then(function(r){ clearTimeout(timer); return r; }, function(err){
+    clearTimeout(timer);
+    throw (err && err.name === 'AbortError') ? new Error('timed out') : err;
+  });
+}
+
 function postWebhook(body, keepalive) {
-  return fetch(WEBHOOK_URL, {
+  return fetchT(WEBHOOK_URL, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: !!keepalive
-  }).then(function(r){
+  }, 45000).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
       if (!r.ok || !j.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
       return j;
@@ -3546,7 +3561,9 @@ function postWebhook(body, keepalive) {
 /* Make the PDF on the phone and put it in the customer's GHL folder. Answers the link. */
 function uploadRecord(d) {
   if (!uploadReady() || !folderName()) return Promise.resolve('');
-  var blob = makePDF(d).output('blob');
+  var blob;
+  try { blob = makePDF(d).output('blob'); }
+  catch (e) { return Promise.reject(new Error('PDF could not be made on this phone')); }
   var fd = new FormData();
   fd.append('key', UPLOAD_KEY);
   fd.append('contactId', CONTACT_ID);
@@ -3556,11 +3573,11 @@ function uploadRecord(d) {
   fd.append('shot', 'record');
   fd.append('label', 'Handover record PDF');
   fd.append('file', blob, filename(d));
-  return fetch(UPLOAD_URL, { method: 'POST', body: fd }).then(function(r){
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+  return fetchT(UPLOAD_URL, { method: 'POST', body: fd }, 120000).then(function(r){
+    if (!r.ok) throw new Error('PDF upload HTTP ' + r.status);
     return r.json();
   }).then(function(j){
-    if (!j || !j.ok) throw new Error('refused');
+    if (!j || !j.ok) throw new Error('PDF upload refused');
     state.recordUrl = j.url || '';
     save();
     return state.recordUrl;
@@ -3597,31 +3614,66 @@ function maybeAutoSave() {
 function doSave() {
   var d = collect();
   saving = true;
-  setStatus('Saving the record to GHL...', 'wait');
-  (state.recordUrl ? Promise.resolve(state.recordUrl) : uploadRecord(d)).catch(function(){ return ''; }).then(function(url){
-    return postWebhook(payload(d, 'handover_complete', url)).then(function(j){ if (j && j.emailed) state.finished.emailed = true; return url; });
-  }).then(function(url){
+  setStatus('Saving your signed record to GHL...', 'wait');
+  /* v21: the signed record goes first, on its own. The PDF is made and sent after it, so a slow
+     or failed PDF can never stop the record reaching GHL. */
+  postWebhook(payload(d, 'handover_complete', state.recordUrl, { pdf_pending: !state.pdfDone })).then(function(){
     saving = false;
-    state.recordUrl = url || state.recordUrl;
     state.finished.sent = true; state.saveFailed = false;
     refresh(); save(); renderSavedBand();
-    var unsent = unsentPhotos();
-    if (!url) { setStatus('Saved to GHL, but the PDF did not upload. Download it below and attach it by hand.', 'bad'); showFallback(true); }
-    else if (unsent) { setStatus('Saved to GHL. ' + unsent + ' photo' + (unsent > 1 ? 's are' : ' is') + ' still sending. Keep this page open until they show as saved.', 'ok'); }
-    else { setStatus('Saved to GHL. Record, photos and PDF are all in the customer\'s folder.', 'ok'); }
+    setStatus('Signed record saved to GHL. Now making the PDF copy...', 'wait');
     if (dirtyAfterSave) { dirtyAfterSave = false; queueUpdate(); }
+    setTimeout(runPdfStep, 300);
   }).catch(function(err){
     saving = false;
     state.saveFailed = true;
     refresh(); save();
-    setStatus('Could not reach GHL (' + (err && err.message ? err.message : 'no signal') + '). Everything is still on this phone. Tap Send again when you have signal.', 'bad');
+    var why = err && err.message ? err.message : 'no signal';
+    setStatus(/wrong key/i.test(why)
+      ? 'Not sent yet: this link has the wrong job code. Everything is still on this phone. Open the form again from the Handover Link on the customer in GHL, then tap Send again.'
+      : 'Not sent yet (' + why + '). Everything is still on this phone. Tap Send again when you have signal.', 'bad');
     showFallback(true);
   });
 }
 
+/* Second step: make the PDF, put it in the customer's folder, then tell the Worker so the copies go.
+   If the phone cannot make the PDF (or crashed trying, three times), the copies still go without it. */
+var pdfBusy = false;
+function runPdfStep() {
+  if (pdfBusy || state.pdfDone || !state.finished.sent || !webhookReady()) return;
+  pdfBusy = true; state.pdfFailed = false;
+  state.pdfTries = (state.pdfTries || 0) + 1;
+  save(); refresh(); renderSavedBand();
+  setStatus('Signed record saved to GHL. Making the PDF copy, this can take a moment...', 'wait');
+  setTimeout(function(){
+    var d = collect();
+    var make = state.recordUrl ? Promise.resolve(state.recordUrl)
+      : (state.pdfTries > 3 ? Promise.reject(new Error('PDF could not be made on this phone')) : uploadRecord(d));
+    make.then(function(url){ return { url: url }; }, function(err){ return { url: '', err: err }; }).then(function(r){
+      /* a signal problem: keep it for Send again. The phone cannot make it: send the copies without it */
+      if (r.err && !/could not be made/.test(r.err.message || '')) throw r.err;
+      return postWebhook(payload(collect(), 'handover_pdf_ready', r.url)).then(function(j){ return { url: r.url, j: j }; });
+    }).then(function(r){
+      pdfBusy = false;
+      state.pdfDone = true; state.pdfFailed = false;
+      if (r.j && r.j.emailed) state.finished.emailed = true;
+      refresh(); save(); renderSavedBand();
+      var unsent = unsentPhotos();
+      if (!r.url) { setStatus('Saved to GHL, but the PDF could not be made on this phone. Download it below and attach it by hand.', 'bad'); showFallback(true); }
+      else if (unsent) { setStatus('Saved to GHL. ' + unsent + ' photo' + (unsent > 1 ? 's are' : ' is') + ' still sending. Keep this page open until they show as saved.', 'ok'); }
+      else { setStatus('Saved to GHL. Record, photos and PDF are all in the customer\'s folder.', 'ok'); }
+    }).catch(function(err){
+      pdfBusy = false;
+      state.pdfFailed = true;
+      refresh(); save(); renderSavedBand();
+      setStatus('The signed record is in GHL, but the PDF copy has not sent yet (' + (err && err.message ? err.message : 'no signal') + '). Tap Send again when you have signal.', 'bad');
+    });
+  }, 60);
+}
+
 function sendUpdate(keepalive) {
   if (!state.finished.sent || !webhookReady()) return;
-  postWebhook(payload(collect(), 'handover_complete', state.recordUrl), keepalive).catch(function(){});
+  postWebhook(payload(collect(), 'handover_complete', state.recordUrl, { pdf_pending: !state.pdfDone }), keepalive).catch(function(){});
 }
 
 function queueUpdate() {
@@ -3693,9 +3745,11 @@ function renderSavedBand() {
   if (!band) return;
   if (!state.finishRequested || mode !== 'customer') { band.className = 'savedband'; return; }
   var cls = 'savedband show', txt;
-  if (state.finished.sent) txt = 'Saved. Your signed record is in our system' + (state.finished.emailed ? ' and your copy has been emailed.' : '. Your copy is on its way by email.');
-  else if (state.saveFailed) { cls += ' bad'; txt = 'Not saved yet: no signal. Keep this page open, it will try again, or tap Send again at the bottom.'; }
-  else { cls += ' wait'; txt = 'Saving your signed record...'; }
+  if (state.finished.sent && state.pdfDone) txt = 'Saved. Your signed record is in our system' + (state.finished.emailed ? ' and your copy has been emailed.' : '. Your copy is on its way by email.');
+  else if (state.finished.sent && state.pdfFailed) { cls += ' bad'; txt = 'Your signed record is in our system. Your copy has not been sent yet: tap Send again at the bottom.'; }
+  else if (state.finished.sent) { cls += ' wait'; txt = 'Your signed record is in our system. Now sending your copy...'; }
+  else if (state.saveFailed) { cls += ' bad'; txt = 'Not sent yet. Keep this page open and tap Send again at the bottom when you have signal.'; }
+  else { cls += ' wait'; txt = 'Sending your signed record...'; }
   band.className = cls; $('saved-txt').textContent = txt;
 }
 $('btn-finish').addEventListener('click', function(){
@@ -3712,6 +3766,7 @@ $('btn-finish').addEventListener('click', function(){
 
 /* Fallback button, only shown after a failed send */
 $('btn-save').addEventListener('click', function(){
+  if (state.finished.sent && !state.pdfDone) { runPdfStep(); return; }
   state.saveFailed = false;
   setStatus('Trying again...', 'wait');
   maybeAutoSave();
@@ -3889,6 +3944,7 @@ fetchJob();
 
 booting = false;
 setMode(mode);
+if (state.finished.sent && !state.pdfDone) setTimeout(runPdfStep, 1500);
 setTimeout(function(){ pads['sig-builder'].redraw(); pads['sig-customer'].redraw(); }, 50);
 document.getElementById('tab-builder').addEventListener('click', function(){ setTimeout(function(){ pads['sig-builder'].redraw(); }, 30); });
 document.getElementById('tab-customer').addEventListener('click', function(){ setTimeout(function(){ pads['sig-customer'].redraw(); }, 30); });
