@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
-<!-- v22: owner name kept when the box fills itself -->
+<!-- v23: Millie's December 2026 warranty and handbook: documents, delivery methods, equipment, signer, customer snags, 48 hours -->
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -754,10 +754,21 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
         <div class="field"><p class="label">Builder or installation team</p><input class="input" id="f-builder" type="text" placeholder="Name or team"></div>
       </div>
       <div id="popts"></div>
+      <div class="field"><p class="label">Condition</p>
+        <div class="opt2" id="cond" style="grid-template-columns:1fr 1fr 1fr;">
+          <button type="button" data-cond="new">New</button>
+          <button type="button" data-cond="exdisplay">Ex-display</button>
+          <button type="button" data-cond="preowned">Pre-owned</button>
+        </div>
+        <div id="cond-more"></div>
+      </div>
       <div class="field"><p class="label">Delivery method</p>
         <div class="opt2" id="delivery">
-          <button type="button" data-del="assembled">Fully assembled delivery</button>
-          <button type="button" data-del="onsite">On-site build by our team</button>
+          <button type="button" data-del="assembled">Delivered assembled</button>
+          <button type="button" data-del="onsite">Built on site by our team</button>
+          <button type="button" data-del="materials">Delivered as materials</button>
+          <button type="button" data-del="trailer">Delivered on its trailer</button>
+          <button type="button" data-del="collected">Collected from our unit</button>
         </div>
       </div>
       <div class="field"><p class="label">Other products in this order</p>
@@ -833,6 +844,11 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
     <div class="card">
       <p class="elecrule" id="elec-rule">Thermal Living Limited does not carry out mains electrical wiring, connections, testing, certification or commissioning. For rows marked <span class="eltag">ELECTRICAL</span> record only what was done: installed, inspected, tested working after the customer's electrician connected it, or awaiting their electrician.</p>
       <div id="checks"><p class="empty">Select a product above to load the build checks.</p></div>
+    </div>
+    <div class="card" id="equip-card" style="display:none;">
+      <p class="label">Equipment fitted</p>
+      <p class="prose">Copy the make and model from each rating label. Add the serial number if you can read it, or take a photo of the label. The customer needs these for any warranty claim.</p>
+      <div id="equip"></div>
     </div>
   </section>
 
@@ -927,6 +943,7 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
         <button type="button" data-reason="Declined to sign">Declined to sign</button>
         <button type="button" data-reason="Wants to review later">Wants to review later</button>
       </div>
+      <p class="fine" id="nosign-48" style="display:none; margin:12px 0 0;">Customer absent or declined: once you submit, they are emailed the dated photos and video of how you left it. Unless they send a list of snags within 48 hours, the build is treated as accepted. Wait until every photo shows Saved to GHL.</p>
       <div class="field" style="margin-top:18px;"><p class="label">Note for the office (optional)</p><textarea class="input" id="nosign-note" rows="2" placeholder="Anything the office should know"></textarea></div>
       <button class="btn" id="btn-builder-submit" type="button" style="width:100%; margin-top:6px;">Submit my part</button>
       <div class="status" id="b-status"><p></p></div>
@@ -986,7 +1003,10 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
         <div class="cover__cell"><p class="label">Warranty starts</p><p class="v" id="w-start"></p><p class="sub" id="w-length"></p></div>
         <div class="cover__cell"><p class="label">First check-in</p><p class="v" id="w-check"></p><p class="sub">We will be in touch around then to see how you are getting on.</p></div>
       </div>
+      <div id="equip-cust"></div>
+      <p class="fine" style="margin-top:14px;">Running it as a business, such as a holiday let, glamping site or spa? Within 30 days, email info@barrelsaunauk.com the serial numbers, a dated photo of it in place and your electrician's certificate if there is one. Your handover record already has the serial numbers and photos.</p>
     </div>
+    <div class="card" id="cond-cust" style="display:none;"></div>
   </section>
 
   <!-- ================= CUSTOMER 2: WALKTHROUGH ================= -->
@@ -1002,7 +1022,11 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
       <p class="kicker">Your own check</p>
       <p class="prose">Have a look round yourself. Please answer honestly: a No is not a problem, it tells us what to put right.</p>
       <div id="own"></div>
-      <div class="suggest" id="own-no" style="display:none; margin:16px 0 0;"><p class="label">Thank you for telling us</p><p style="margin:0; font-size:14px; line-height:1.6;">Please say what is wrong in the comments box when you sign, so our office can put it right.</p></div>
+      <div class="suggest" id="own-no" style="display:none; margin:16px 0 0;"><p class="label">Thank you for telling us</p><p style="margin:0; font-size:14px; line-height:1.6;">Please add it to the snag list below, so our office can put it right.</p></div>
+      <p class="label" style="margin-top:22px;">Anything to add to the snag list?</p>
+      <p class="prose" style="margin:0 0 12px;">If you can see a snag, mark, damage or something missing that is not already listed, add it here with a photo if you like. Anything visible that is not listed when you sign is treated as accepted.</p>
+      <div id="csnags"></div>
+      <button class="btn btn--ghost btn--sm" id="add-csnag" type="button">Add a snag</button>
       <p class="label" style="margin-top:22px;">Please tick to confirm</p>
       <div id="understand"></div>
     </div>
@@ -1037,15 +1061,27 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
       <div id="acks"></div>
       <p class="label" style="margin-top:24px;">Anything you disagree with, or think we missed?</p>
       <textarea class="input" id="c-comments" rows="3" placeholder="Optional. Anything you write here goes straight to our office."></textarea>
+      <p class="label" style="margin-top:18px;">Who is signing?</p>
+      <div class="choice" id="c-role" style="margin-top:0;">
+        <button type="button" data-role="owner">I am the owner</button>
+        <button type="button" data-role="rep">The owner authorised me</button>
+      </div>
+      <div id="rep-box" style="display:none; margin-top:14px;">
+        <div class="grid">
+          <div class="field"><p class="label">The owner's full name</p><input class="input" id="c-owner" type="text" placeholder="Full name"></div>
+          <div class="field"><p class="label">Your relationship to the owner</p><input class="input" id="c-rel" type="text" placeholder="e.g. partner, site manager"></div>
+        </div>
+        <label class="tickline"><input type="checkbox" id="c-auth"><span>The owner has authorised me in writing to sign for them.</span></label>
+      </div>
       <div class="grid" style="margin-top:18px;">
-        <div class="field"><p class="label">Your full name (owner)</p><input class="input" id="c-signer" type="text" placeholder="Full name"></div>
+        <div class="field"><p class="label">Your full name</p><input class="input" id="c-signer" type="text" placeholder="Full name"></div>
         <div class="field"><p class="label">Email for your copy</p><input class="input" id="c-email" type="email" placeholder="name@example.com"></div>
       </div>
       <p class="label" style="margin-top:6px;">Your signature</p>
       <canvas class="sigpad" id="sig-customer"></canvas>
-      <p class="fine" id="ack-note" style="display:none; color:#8A6A1C; font-weight:700; margin-top:8px;">Please tick all five boxes above before signing.</p>
+      <p class="fine" id="ack-note" style="display:none; color:#8A6A1C; font-weight:700; margin-top:8px;">Please tick every box above before signing.</p>
       <div class="sigbar">
-        <p class="fine">Signed by the owner</p>
+        <p class="fine" id="c-signed-as">Signed by the owner</p>
         <button class="btn btn--ghost btn--sm" data-clear="sig-customer" type="button">Clear</button>
       </div>
       <button class="btn" id="btn-finish" type="button" style="width:100%; margin-top:18px;">Sign and finish</button>
@@ -1133,7 +1169,7 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
     <p class="foot__signoff">The Barrel Sauna UK Team</p>
     <p class="foot__dom">barrelsaunauk.com &nbsp;&middot;&nbsp; Handcrafted in Wales</p>
     <p class="foot__legal">Thermal Living Limited, trading as Barrel Sauna UK</p>
-    <p class="foot__legal" style="opacity:.6">Form v22</p>
+    <p class="foot__legal" style="opacity:.6">Form v23</p>
     <div class="foot__sig"><img src="https://assets.cdn.filesafe.space/J378Bt0d7JvG2rXks3zo/media/6a96e859fac7854efe0a2fdc.jpeg" alt="Barrel Sauna UK, info@barrelsaunauk.com, +44 2920 676731, WhatsApp +44 7360 274142, www.barrelsaunauk.com"></div>
   </div>
 </footer>
@@ -1178,15 +1214,16 @@ var REFERRAL_REWARD = '';
    While url is empty the Read button stays hidden, so a draft can never reach a customer.
    version is saved with every record and printed on the PDF, but never shown on screen to the customer. */
 var DOCS = {
-  warranty:  { title: 'Master Product Warranty Terms', version: 'Version 1.4, 7 December 2026', url: 'https://files.leadconnectorhq.com/file/6b16d7ebf2ef1769e5849612/bsuk-warranty-terms.pdf' },
-  aftercare: { title: "Owner's Aftercare Handbook", version: '2026 edition, issued 7 December 2026', url: 'https://files.leadconnectorhq.com/file/6b16d7eb1b3e670d4d7b0944/bsuk-aftercare-handbook.pdf' }
+  warranty:  { title: 'Master Product Warranty Agreement', version: 'December 2026 edition', url: 'https://files.leadconnectorhq.com/file/6b16d7ebf2ef1769e5849612/bsuk-warranty-terms.pdf' },
+  aftercare: { title: "Complete Owner's Aftercare Handbook", version: 'December 2026 edition', url: 'https://files.leadconnectorhq.com/file/6b16d7eb1b3e670d4d7b0944/bsuk-aftercare-handbook.pdf' }
 };
 
-/* The five things the customer confirms before signing (Millie's brief, section 2). */
+/* What the customer confirms before signing (Millie's brief, section 2, and warranty clause 10.3). */
 var ACKS = [
-  { id: 'warranty',  t: 'I have received the Master Product Warranty Terms.' },
-  { id: 'aftercare', t: 'I have received the Owner\'s Aftercare Handbook.' },
+  { id: 'warranty',  t: 'I have received the Master Product Warranty Agreement.' },
+  { id: 'aftercare', t: 'I have received the Complete Owner\'s Aftercare Handbook.' },
   { id: 'agree',     t: 'I agree to the warranty terms, as far as they form part of my contract.' },
+  { id: 'unlisted',  t: 'I have checked my build against my statement of work or order confirmation. Anything visible that is not listed on this form is accepted, and a return visit for it is chargeable.' },
   { id: 'care',      t: 'I understand that looking after my build and using it correctly remain my responsibility.' },
   { id: 'rights',    t: 'I understand that my statutory consumer rights are not affected.' }
 ];
@@ -1219,7 +1256,11 @@ var DRAW = {
   'ice-bath': '6ab0ee1130b0f957ccb86ce3.png',
   'mobile-trailer': '6ab0ee14bdaa5e26a969097d.png',
   'shepherds-hut': '6ab0ee14de8ed1c29f9e137f.png',
-  'outdoor-shower': '6ab0ee0c30b0f957ccb86c6f.png'
+  'outdoor-shower': '6ab0ee0c30b0f957ccb86c6f.png',
+  'cube-sauna': '6ab0ee0cde8ed1c29f9e1305.png',
+  'compact-sauna': '6ab0ee0cde8ed1c29f9e1305.png',
+  'glamping-pod': '6ab0ee14de8ed1c29f9e137f.png',
+  'barrel-camper': '6ab0ee14bdaa5e26a969097d.png'
 };
 
 /* =========================================================
@@ -1237,19 +1278,21 @@ var WALK_LOCK = {};
 function walkItems() {
   var out = [], seen = {};
   function add(t, e, f) { if (seen[t]) return; seen[t] = 1; f = f || {}; out.push({ t: t, e: e, power: !!f.power, lock: !!f.lock }); if (f.lock) WALK_LOCK[t] = 1; }
-  var main = $('f-product').value;
+  var main = $('f-product').value, woodFired = false;
   var keys = [main].concat(state.extraProducts || []).filter(function(k){ return k && PRODUCTS[k]; });
   keys.forEach(function(k, i){
     var p = PRODUCTS[k], o = i === 0 ? (state.opt || {}) : {}, ad = i === 0 ? (state.addons || {}) : {};
     var kind = p.kind;
     if (kind === 'sauna' || kind === 'combo' || kind === 'hut') {
       var h = kind === 'hut' ? 'wood' : o.heater;
-      if (h === 'wood' || h === 'hybrid') { add('Lighting, running and putting out the stove safely', '&#128293;', { lock: 1 }); add('Fire safety, clearances and keeping the flue clear', '&#129519;'); }
+      if (h === 'wood' || h === 'hybrid') { add('Lighting, running and putting out the stove safely', '&#128293;', { lock: 1 }); add('Fire safety, clearances and keeping the flue clear', '&#129519;'); woodFired = true; }
       if (h === 'electric' || h === 'hybrid') add('Heater controls and settings', '&#127899;&#65039;', { power: 1, lock: 1 });
       if (h === 'infrared') add('Infrared controls and session settings', '&#127899;&#65039;', { power: 1, lock: 1 });
       if (!h) add('Heater or stove: how to use it safely', '&#128293;', { lock: 1 });
     }
     if (kind === 'sauna' || kind === 'combo') {
+      add('First heat: empty, vents open and low, then recheck the door and bands once cool', '&#127777;&#65039;');
+      add('The porch or changing room stays: never remove or cut it back (the 3.5 m rule)', '&#127968;');
       if (o.heater !== 'infrared') add('Sauna stones: loading, using water and replacing them', '&#129704;');
       add('Safe bathing: heat, time, drinking water and children', '&#127777;&#65039;');
       add('Ventilation and airing out after use', '&#128168;');
@@ -1257,7 +1300,7 @@ function walkItems() {
     if (kind === 'tub' || kind === 'combo') {
       add('Filling, heating and draining the tub', '&#128167;');
       var th = kind === 'tub' ? o.tubHeat : o.tubHeat;
-      if (th === 'wood' || th === 'hybrid') add('Lighting and running the tub stove safely', '&#128293;', { lock: 1 });
+      if (th === 'wood' || th === 'hybrid') { add('Lighting and running the tub stove safely', '&#128293;', { lock: 1 }); woodFired = true; }
       if (th === 'electric' || th === 'hybrid' || o.control === 'gecko' || o.control === 'balboa') add('Tub controls, pumps and jets', '&#127899;&#65039;', { power: 1, lock: 1 });
       add('Water care and hygiene: testing and treating', '&#129514;');
       add('Using the cover safely, children and pets', '&#128737;&#65039;');
@@ -1269,7 +1312,7 @@ function walkItems() {
       add('Using the cover safely, children and pets', '&#128737;&#65039;');
     }
     if (kind === 'shower') add('Shower controls, and draining down for winter', '&#128703;');
-    if (kind === 'hut') { add('Testing the smoke and carbon monoxide alarms', '&#128680;'); add('Water and drain-down, if plumbed', '&#128167;'); }
+    if (kind === 'hut') { add('Testing the smoke alarm. A carbon monoxide alarm is yours to fit, and we recommend one where people sleep', '&#128680;'); add('Water and drain-down, if plumbed', '&#128167;'); }
     if (kind === 'other') add('How to use your build safely', '&#128736;&#65039;');
     if (kind === 'sauna' || kind === 'combo' || kind === 'structure' || kind === 'hut') add('Adjusting the door and hinges', '&#128682;');
     if (kind !== 'shower') add('Cleaning, timber care and routine maintenance', '&#129533;');
@@ -1277,12 +1320,18 @@ function walkItems() {
     if (ad.chiller) add('Chiller or heat pump controls', '&#129482;', { power: 1, lock: 1 });
     if (ad.filtration) add('Filter cleaning and running the pump', '&#128260;', { power: 1 });
     if (ad.solar) add('Solar system: controller, battery and what it powers', '&#9728;&#65039;');
+    if (ad.watertank) add('Chimney water tank: fill it before lighting, never let it boil dry, drain it in frost', '&#128703;');
     if (p.trailer || ad.trailer) {
       add('Coupling, uncoupling and the breakaway cable', '&#128666;');
       add('Towing, load and road use: your responsibilities', '&#128739;&#65039;');
       add('Checks after every journey: chimney, stones, bands and doors', '&#128269;');
+      add('Trailer serviced at least every 12 months, and repairs done at our workshop', '&#128295;');
     }
   });
+  if (woodFired) {
+    add('Keep a fire extinguisher near the stove', '&#129519;');
+    add('Chimney swept by a qualified sweep at least twice a year, and the certificates kept', '&#129529;');
+  }
   add('Where to find your aftercare handbook and warranty terms', '&#128216;');
   add('Who to contact, and how, if anything goes wrong', '&#128222;');
   return out;
@@ -1315,12 +1364,13 @@ function ownItems() {
     if (kind === 'shower') add('The shower is fitted firmly and drains away');
   });
   if (keys.length) {
-    add('The colour and finish are what I ordered');
-    add('It matches what I ordered');
+    add('The colour and finish match my statement of work or order confirmation');
+    add('It matches my statement of work or order confirmation');
     add('Everything on my order is here, nothing is missing');
     add('I can see no damage');
   }
   if (trailer) { add('The tow hitch was shown to me and locked safely'); add('I was told about towing and load responsibility'); }
+  if (state.condition && state.condition.kind && state.condition.kind !== 'new') add('Its condition is what was agreed for this ' + (state.condition.kind === 'exdisplay' ? 'ex-display' : 'pre-owned') + ' build');
   return out;
 }
 function understandItems() {
@@ -1333,6 +1383,7 @@ function understandItems() {
   if (has('sauna', 'combo', 'structure', 'hut', 'other')) out.push({ id: 'u-timber', t: 'I understand timber moves naturally, so some movement, warping or wear over time is normal.' });
   if (has('sauna', 'combo', 'hut')) out.push({ id: 'u-settle', t: 'I understand the stove or heater, flue, stones, bands, doors and latches may need checking or small adjustments after transport and in early use.' });
   if (has('sauna', 'combo')) out.push({ id: 'u-moist', t: 'I understand a little moisture or condensation can appear in the first heat cycles while the timber settles.' });
+  if (trailer && ROAD && ROAD.forRoad === false) out.push({ id: 'u-road', t: 'I understand my trailer is not built for road use. It must never be towed or used on a public road.' });
   if (trailer) out.push({ id: 'u-tow', t: 'I understand towing can make parts settle, and the chimney, stones, bands and doors need checking before use after every journey.' });
   if (elec) out.push({ id: 'u-elec', t: 'I understand a qualified electrician must make all mains connections.' });
   return out;
@@ -1350,13 +1401,17 @@ function payLocked(t) { return !PAY.released && (PAY_LOCK.test(t) || !!WALK_LOCK
    so those rows record Installed / Inspected / Tested working / Awaiting electrician instead of Pass. */
 var PRODUCTS = {
   'barrel-sauna':        { name: 'Sauna', kind: 'sauna' },
+  'cube-sauna':          { name: 'Cube or igloo sauna', kind: 'sauna' },
+  'compact-sauna':       { name: 'Compact sauna', kind: 'sauna' },
   'mobile-trailer':      { name: 'Mobile trailer sauna', kind: 'sauna', trailer: true },
   'sauna-hot-tub-combo': { name: 'Sauna plus hot tub', kind: 'combo' },
   'hot-tub':             { name: 'Hot tub', kind: 'tub' },
   'ice-bath':            { name: 'Ice bath or cold plunge', kind: 'plunge' },
   'outdoor-shower':      { name: 'Outdoor or bucket shower', kind: 'shower' },
-  'changing-room':       { name: 'Changing room, cabin or pod', kind: 'structure' },
+  'changing-room':       { name: 'Changing room, cabin or garden room', kind: 'structure' },
   'shepherds-hut':       { name: "Shepherd's hut", kind: 'hut' },
+  'glamping-pod':        { name: 'Glamping pod', kind: 'hut' },
+  'barrel-camper':       { name: 'Barrel Camper', kind: 'hut', trailer: true },
   'other':               { name: 'Other or bespoke', kind: 'other' }
 };
 var OPT_CHOICES = {
@@ -1366,7 +1421,7 @@ var OPT_CHOICES = {
   control: { label: 'Hot tub controls', kinds: ['tub', 'combo'], list: [['gecko','Gecko'],['balboa','Balboa'],['none','None or other']] },
   shower:  { label: 'Shower type', kinds: ['shower'], list: [['outdoor','Outdoor shower'],['bucket','Bucket shower']] }
 };
-var ADDONS = [['changing','Changing room'],['solar','Solar system'],['chiller','Chiller or heat pump'],['filtration','Filtration and circulation'],['trailer','Trailer']];
+var ADDONS = [['changing','Changing room'],['solar','Solar system'],['chiller','Chiller or heat pump'],['filtration','Filtration and circulation'],['watertank','Chimney water tank'],['trailer','Trailer']];
 
 function E(t) { return { t: t, e: 1 }; }
 function saunaChecks(o) {
@@ -1412,6 +1467,7 @@ var ADDON_CHECKS = {
   solar: ['Solar panel mounted and secured', 'Battery, controller and cabling mounted and protected', 'Solar system tested within our contracted scope'],
   chiller: ['Chiller or heat pump positioned with airflow clearances', 'Chiller flow and return connections secure', E('Chiller or heat pump (Poolex)')],
   filtration: ['Filtration and circulation equipment fitted, no leaks at fittings', E('Filtration and circulation pump')],
+  watertank: ['Chimney water tank fitted and secure on the flue', 'Water tank tap fitted, no leaks'],
   trailer: ['Trailer chassis and mounting arrangements secure', 'Axles, wheels and tyres in good condition', 'Wheel fixings checked and secure', 'Hitch and coupling secure and operating', 'Handbrake and breakaway cable fitted and working', 'Jockey wheel and stabilisers operating', 'Road lighting working with a towing vehicle', 'Equipment secured for towing', 'Chimney and detachable components secured or stowed for towing', 'Towing information and guidance supplied to the customer']
 };
 
@@ -1428,7 +1484,7 @@ function checksFor(key, o, addons) {
     ? ['Bucket shower fitted level and secure', 'Bucket mechanism and pull chain operate', 'Drainage runs away cleanly']
     : ['Shower fitted level and secure', 'Water connections secure, no leaks where tested', 'Drainage runs away cleanly', 'Controls and valves operate where water is connected'];
   if (p.kind === 'structure') c = STRUCTURE_CHECKS.slice();
-  if (p.kind === 'hut') c = STRUCTURE_CHECKS.concat(['Stove installed with clearances, flue sealed and heat shields fitted', 'Carbon monoxide alarm fitted and tested', 'Smoke alarm fitted and tested', 'Plumbing filled and checked for leaks where connected']);
+  if (p.kind === 'hut') c = STRUCTURE_CHECKS.concat(['Stove installed with clearances, flue sealed and heat shields fitted', 'Smoke alarm fitted and tested', 'Plumbing filled and checked for leaks where connected']);
   if (p.kind === 'other') c = ['Build matches the agreed specification and drawing', 'All bespoke elements checked against the drawing', E('Any powered elements')];
   ADDONS.forEach(function(a){
     var on = addons[a[0]] || (a[0] === 'trailer' && p.trailer);
@@ -1494,7 +1550,7 @@ function shotsFor(key) {
   }
   add('base', 'Base and feet, sitting level', 'port', true);
   add('clean', 'Site left clean', 'port', true);
-  if (key === 'mobile-trailer') add('coupling', 'Coupling and lights', 'port', true);
+  if (PRODUCTS[key] && PRODUCTS[key].trailer) add('coupling', 'Coupling and lights', 'port', true);
   add('damage', 'Any damage that was already on site', 'port', false);
 
   add('video', 'Walkaround video of the finished build, about 20 seconds, phone upright', 'vid', true);
@@ -1544,7 +1600,10 @@ function blank() {
     stop: { reason: '', note: '', sent: false, at: '' },
     finishRequested: false,
     builderReady: { sent: false, at: '', local: false },
-    signer: { name: '', comments: '' }
+    signer: { name: '', comments: '', role: 'owner', ownerName: '', rel: '', auth: false },
+    condition: { kind: 'new', note: '' },
+    equip: {},
+    custSnags: []
   };
 }
 var state = blank();
@@ -1706,6 +1765,7 @@ function renderShots() {
     box.innerHTML = html;
   }
   state.snags.forEach(function(sn){ if (sn.id) snagShot(sn); });
+  extraShots().forEach(function(s){ SHOT_INDEX[s.id] = s; });
   $('cust-shot').innerHTML = tileHTML(CUST_SHOT);
   renderPhotoCount();
 }
@@ -2039,7 +2099,7 @@ function wipe() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 /* =========================================================
    HERO + DRAWINGS
    ========================================================= */
-var READY_NOUN = { 'barrel-sauna': ['sauna', 'is'], 'mobile-trailer': ['mobile sauna', 'is'], 'sauna-hot-tub-combo': ['sauna and hot tub', 'are'], 'hot-tub': ['hot tub', 'is'], 'ice-bath': ['ice bath', 'is'], 'outdoor-shower': ['outdoor shower', 'is'], 'changing-room': ['cabin', 'is'], 'shepherds-hut': ["shepherd's hut", 'is'], 'other': ['build', 'is'] };
+var READY_NOUN = { 'cube-sauna': ['sauna', 'is'], 'compact-sauna': ['sauna', 'is'], 'glamping-pod': ['glamping pod', 'is'], 'barrel-camper': ['Barrel Camper', 'is'], 'barrel-sauna': ['sauna', 'is'], 'mobile-trailer': ['mobile sauna', 'is'], 'sauna-hot-tub-combo': ['sauna and hot tub', 'are'], 'hot-tub': ['hot tub', 'is'], 'ice-bath': ['ice bath', 'is'], 'outdoor-shower': ['outdoor shower', 'is'], 'changing-room': ['cabin', 'is'], 'shepherds-hut': ["shepherd's hut", 'is'], 'other': ['build', 'is'] };
 function renderReadyHeading() {
   var n = READY_NOUN[$('f-product').value] || ['build', 'is'];
   $('c-ready-h').innerHTML = 'Your ' + esc(n[0]) + ' ' + n[1] + ' <span>ready</span>';
@@ -2244,6 +2304,7 @@ function renderChecks() {
     if (state.checks[tx] === 'nt') row += '<div class="ntwrap"><input class="input" type="text" data-nt="' + esc(tx) + '" value="' + esc(state.ntReason[tx] || '') + '" placeholder="Why was this not tested? e.g. no water on site yet"></div>';
     return row;
   }).join('');
+  if (typeof renderEquip === 'function' && $('equip')) renderEquip();
   refresh();
 }
 
@@ -2306,6 +2367,7 @@ function guessOptsFrom(text) {
   if (!state.opt.heater) state.opt.heater = /hybrid/.test(t) ? 'hybrid' : /infrared/.test(t) ? 'infrared' : /wood[- ]?(fired|burning)|stove/.test(t) ? 'wood' : /harvia|electric|kw|control panel|wifi/.test(t) ? 'electric' : '';
   if (/changing/.test(t)) state.addons.changing = true;
   if (/solar/.test(t)) state.addons.solar = true;
+  if (/water tank/.test(t)) state.addons.watertank = true;
 }
 
 function renderWalkthrough() {
@@ -2568,7 +2630,7 @@ function paintCustomerInputs() {
   $('r-ok').checked = !!state.referral.ok;
   $('c-email').value = state.copyEmail || $('f-email').value || '';
   /* v22: a name the box fills in for the customer must count, or Sign and finish asks for it */
-  if (!(state.signer.name || '').trim() && $('f-name').value.trim()) state.signer.name = $('f-name').value.trim();
+  if (state.signer.role !== 'rep' && !(state.signer.name || '').trim() && $('f-name').value.trim()) state.signer.name = $('f-name').value.trim();
   $('c-signer').value = state.signer.name || '';
   $('c-comments').value = state.signer.comments || '';
 }
@@ -2707,7 +2769,7 @@ function renderPay() {
   if (PAY.released) {
     word.textContent = 'Released for use';
     info.innerHTML = 'Payment verified by <strong>' + esc(PAY.verifiedBy) + '</strong> on <strong>' + esc(PAY.verifiedAt) + '</strong>.' +
-      (PAY.exception ? ' Released as an approved payment exception.' : '') + ' Test firing and the first-use demo are unlocked.';
+      (PAY.exception ? ' Released as a payment exception agreed in writing beforehand by ' + esc(PAY.exceptionBy || 'a director') + '.' : '') + ' Test firing and the first-use demo are unlocked.';
   } else if (PAY.state === 'done') {
     word.textContent = 'Not released yet';
     info.innerHTML = 'The office has not confirmed cleared payment. Carry on with the checks, snags, photos and your signature. The locked items open as soon as the office releases the job.';
@@ -2732,7 +2794,7 @@ function checkPayment() {
     body: JSON.stringify({ key: UPLOAD_KEY, contact_id: CONTACT_ID })
   }).then(function(r){ return r.json(); }).then(function(j){
     if (!j || !j.ok) throw new Error((j && j.error) || 'failed');
-    PAY = { state: 'done', released: !!j.released, verifiedBy: j.verifiedBy || '', verifiedAt: j.verifiedAt || '', exception: !!j.exception };
+    PAY = { state: 'done', released: !!j.released, verifiedBy: j.verifiedBy || '', verifiedAt: j.verifiedAt || '', exception: !!j.exception, exceptionBy: j.exceptionBy || '' };
     ROAD = j.road || null;
   }).catch(function(){
     PAY = { state: 'error', released: false };
@@ -2744,10 +2806,11 @@ $('pay-again').addEventListener('click', checkPayment);
 var ROAD = null;
 function isTrailer() {
   var keys = [$('f-product').value].concat(state.extraProducts || []);
-  return keys.indexOf('mobile-trailer') > -1 || !!(state.addons && state.addons.trailer);
+  return keys.some(function(k){ return PRODUCTS[k] && PRODUCTS[k].trailer; }) || !!(state.addons && state.addons.trailer);
 }
 function roadLine() {
   if (!ROAD) return 'Not checked';
+  if (ROAD.forRoad === false) return 'Not built for road use: never to be towed or used on a public road' + (ROAD.checkedBy ? ', recorded by ' + ROAD.checkedBy + (ROAD.checkedAt ? ' on ' + ROAD.checkedAt : '') : '');
   return (ROAD.cleared ? 'Cleared for the road: ' : 'NOT cleared for the road: ') + ROAD.status +
     (ROAD.checkedBy ? ', checked by ' + ROAD.checkedBy + (ROAD.checkedAt ? ' on ' + ROAD.checkedAt : '') : '');
 }
@@ -2757,23 +2820,29 @@ function renderRoad() {
   var note = $('roadnote');
   if (!on) { note.innerHTML = ''; return; }
   var ok = !!(ROAD && ROAD.cleared);
+  var offRoad = !!(ROAD && ROAD.forRoad === false);
   $('road-pill').className = 'paypill ' + (ok ? 'ok' : ROAD ? 'no' : 'wait');
-  $('road-word').textContent = ok ? 'Cleared for the road' : ROAD ? 'Not cleared for the road' : 'Road approval: checking';
-  $('road-info').innerHTML = ok
+  $('road-word').textContent = offRoad && ok ? 'Not built for road use' : ok ? 'Cleared for the road' : ROAD ? 'Not cleared for the road' : 'Road approval: checking';
+  $('road-info').innerHTML = offRoad && ok
+    ? 'The statement of work says this trailer is not built for road use, recorded by <strong>' + esc(ROAD.checkedBy) + '</strong> on <strong>' + esc(ROAD.checkedAt) + '</strong>. Tell the customer it must never be towed on a public road.'
+    : ok
     ? 'Road approval (IVA) ' + esc(ROAD.status.toLowerCase()) + ', checked by <strong>' + esc(ROAD.checkedBy) + '</strong> on <strong>' + esc(ROAD.checkedAt) + '</strong>.'
     : 'The office has not confirmed road approval (IVA) in GHL yet. The trailer must not be towed on the road until it is cleared. Only the office can clear it.';
-  note.innerHTML = '<p class="label">Towing your trailer</p><p class="prose" style="margin:0;">Once your trailer is handed over, safe towing, loading, roadworthiness and the right licence and towing vehicle are your responsibility. Section 10 of your aftercare handbook has the checks to do before every journey.</p>' +
-    (ok ? '' : '<div class="warn">Please do not tow it on the road until we confirm its road approval.</div>');
+  note.innerHTML = offRoad
+    ? '<p class="label">Your trailer</p><p class="prose" style="margin:0;">Your trailer is not built for road use. It is for moving on private land only, and must never be towed or used on a public road. Chapter 36 of your aftercare handbook covers looking after it.</p>'
+    : '<p class="label">Towing your trailer</p><p class="prose" style="margin:0;">Once your trailer is handed over, safe towing, loading, roadworthiness and the right licence and towing vehicle are your responsibility. Chapter 36 of your aftercare handbook has the checks to do before every journey.</p>' +
+      (ok ? '' : '<div class="warn">Please do not tow it on the road until we confirm its road approval.</div>');
 }
 function payLine() {
-  if (PAY.released) return 'Released, verified by ' + PAY.verifiedBy + ' on ' + PAY.verifiedAt + (PAY.exception ? ' (approved exception)' : '');
+  if (PAY.released) return 'Released, verified by ' + PAY.verifiedBy + ' on ' + PAY.verifiedAt + (PAY.exception ? ' (payment exception agreed in writing beforehand by ' + (PAY.exceptionBy || 'a director') + ')' : '');
   return 'Not released at time of handover';
 }
 
 /* =========================================================
    SECTION 5: JOB DETAILS FROM GHL, DELIVERY, PRODUCTS, SPEC
    ========================================================= */
-var DELIVERY_LABEL = { assembled: 'Fully assembled delivery', onsite: 'On-site build by our team' };
+/* Warranty clause 7.1: the five delivery methods */
+var DELIVERY_LABEL = { assembled: 'Delivered assembled', onsite: 'Built on site by our team', materials: 'Delivered as materials', trailer: 'Delivered on its trailer', collected: 'Collected from our unit' };
 var JOB_SUGGEST = [];
 
 function renderDelivery() {
@@ -2786,7 +2855,7 @@ $('delivery').addEventListener('click', function(e){
   renderDelivery(); renderSite(); renderShots(); refresh(); save();
 });
 function renderJourney() {
-  var w = state.delivery === 'assembled' ? 'Delivered to yours' : 'Built at yours';
+  var w = state.delivery === 'onsite' || !state.delivery ? 'Built at yours' : state.delivery === 'collected' ? 'Collected from us' : 'Delivered to yours';
   $('journey-last').textContent = w;
   $('journey-h').innerHTML = 'The last step: <span>' + w.toLowerCase() + '</span>';
 }
@@ -2825,7 +2894,8 @@ function renderSite() {
     h += '<div class="field"><p class="label">What the order includes</p><div class="opt2">' + INCL.map(function(i){
       return '<button type="button" data-incl="' + i[0] + '"' + (state.site.incl[i[0]] ? ' class="on"' : '') + '>' + esc(i[1]) + '</button>';
     }).join('') + '</div></div>';
-    h += qHTML({ k: 'unloadBy', l: 'Who unloaded it', o: [['ours', 'Our team'], ['cust', 'Customer-arranged']] });
+    h += qHTML({ k: 'unloadBy', l: 'Who unloaded it', o: [['ours', 'Our team'], ['sub', 'Lifter we arranged (our subcontractor)'], ['cust', 'Customer-arranged']] });
+    if (state.site.unloadBy === 'sub') h += '<div class="field"><p class="label">Lifting company</p><input class="input" type="text" data-sitetxt="contractor" value="' + esc(state.site.contractor || '') + '"></div>';
     if (custLift()) {
       h += '<p class="prose" style="margin:4px 0 12px;">Record what happened. The photo step now asks for shots before and after the lift.</p>';
       h += '<div class="grid">' + LIFT_TXT.map(function(t){
@@ -2835,8 +2905,10 @@ function renderSite() {
     }
   } else if (!state.delivery) {
     h += '<p class="prose" style="margin:0 0 14px;">Pick the delivery method in step 1 first.</p>';
+  } else if (state.delivery === 'collected') {
+    h += '<p class="prose" style="margin:0;">Collected from our unit: go through the checks and this form with the customer before it leaves.</p>';
   }
-  h += SITE_Q.map(qHTML).join('');
+  if (state.delivery !== 'collected') h += SITE_Q.map(qHTML).join('');
   $('site').innerHTML = h;
   renderStop();
 }
@@ -2856,12 +2928,13 @@ $('site').addEventListener('input', function(e){
   if (t.dataset.sitenote) { state.site[t.dataset.sitenote] = t.value; refresh(); save(); }
   else if (t.dataset.sitetxt) { state.site[t.dataset.sitetxt] = t.value; refresh(); save(); }
 });
-function siteQuestions() { return (custLift() ? LIFT_Q : []).concat(SITE_Q); }
+function siteQuestions() { return (custLift() ? LIFT_Q : []).concat(state.delivery === 'collected' ? [] : SITE_Q); }
 function siteMissing() {
   var m = [], st = state.site;
   if (state.delivery === 'assembled') {
     if (!st.unloadBy) m.push('who unloaded it');
     if (custLift() && !(st.controlledBy || '').trim()) m.push('who controlled the lift');
+    if (st.unloadBy === 'sub' && !(st.contractor || '').trim()) m.push('the lifting company');
   }
   siteQuestions().forEach(function(q){
     if (!st[q.k]) m.push(q.l.toLowerCase());
@@ -2881,13 +2954,13 @@ function siteLines() {
   if (state.delivery === 'assembled') {
     var inc = INCL.filter(function(i){ return st.incl[i[0]]; }).map(function(i){ return i[1]; });
     out.push('Order includes: ' + (inc.length ? inc.join(', ') : 'none recorded'));
-    out.push('Unloaded by: ' + (st.unloadBy === 'cust' ? 'Customer-arranged' : st.unloadBy === 'ours' ? 'Our team' : 'not recorded'));
+    out.push('Unloaded by: ' + (st.unloadBy === 'cust' ? 'Customer-arranged' : st.unloadBy === 'ours' ? 'Our team' : st.unloadBy === 'sub' ? 'Lifter we arranged, our subcontractor (' + ((st.contractor || '').trim() || 'company not recorded') + ')' : 'not recorded'));
     if (custLift()) {
       LIFT_TXT.forEach(function(t){ out.push(t[1] + ': ' + ((st[t[0]] || '').trim() || 'not recorded')); });
       LIFT_Q.forEach(function(q){ out.push(ansLine(q)); });
     }
   }
-  if (state.delivery) SITE_Q.forEach(function(q){ out.push(ansLine(q)); });
+  if (state.delivery && state.delivery !== 'collected') SITE_Q.forEach(function(q){ out.push(ansLine(q)); });
   if (state.stop.sent) out.push('Installation stopped: ' + state.stop.reason + (state.stop.note ? ' (' + state.stop.note + ')' : '') + ', office told ' + stamp(state.stop.at));
   return out;
 }
@@ -2947,7 +3020,11 @@ function guessProduct(text) {
   if (/shower/.test(t)) return 'outdoor-shower';
   if (/changing room/.test(t)) return 'changing-room';
   if (/shepherd|hut/.test(t)) return 'shepherds-hut';
+  if (/glamping|pod\b/.test(t)) return 'glamping-pod';
+  if (/barrel camper|camper/.test(t)) return 'barrel-camper';
   if (/trailer|mobile/.test(t)) return 'mobile-trailer';
+  if (/cube|igloo/.test(t)) return 'cube-sauna';
+  if (/compact/.test(t)) return 'compact-sauna';
   if (/sauna/.test(t)) return 'barrel-sauna';
   return '';
 }
@@ -3113,6 +3190,7 @@ function validate() {
   if (!$('f-date').value) missing.push('delivery or installation date');
   if (!state.delivery) missing.push('delivery method');
   siteMissing().forEach(function(m){ missing.push(m); });
+  if (condMissing()) missing.push('the agreed condition');
   var sp = state.spec.lines.filter(function(l){ return !l.v; }).length;
   if (sp) missing.push(sp + ' specification line' + (sp > 1 ? 's' : ''));
   var pm = poptsMissing();
@@ -3121,11 +3199,12 @@ function validate() {
   if (a) missing.push(a + ' build check' + (a > 1 ? 's' : ''));
   var ntr = Object.keys(state.checks).filter(function(k){ return state.checks[k] === 'nt' && !(state.ntReason[k] || '').trim(); }).length;
   if (ntr) missing.push('a reason for ' + ntr + ' check' + (ntr > 1 ? 's' : '') + ' not tested');
+  equipMissing().forEach(function(m){ missing.push(m); });
   var b = Object.keys(state.walkthrough).filter(function(k){ return !state.walkthrough[k]; }).length;
   if (b) missing.push(b + ' walkthrough item' + (b > 1 ? 's' : ''));
   var ow = Object.keys(state.own).filter(function(k){ return !state.own[k]; }).length;
   if (ow) missing.push(ow + ' of the customer\'s own checks');
-  if (ownNo().length && !(state.signer.comments || '').trim()) missing.push('a comment saying what the customer answered No to');
+  if (ownNo().length && !(state.signer.comments || '').trim() && !custSnagList().some(function(s){ return s.text.trim(); })) missing.push('a snag or comment saying what the customer answered No to');
   var un = understandItems().filter(function(u){ return !state.understand[u.id]; }).length;
   if (un) missing.push(un + ' customer understanding tick' + (un > 1 ? 's' : ''));
   var snagGap = cleanSnags().filter(function(s){ return !(s.owner || '').trim() || !s.impact || (s.impact === 'safety' && !(s.restriction || '').trim()); }).length;
@@ -3133,7 +3212,14 @@ function validate() {
   var noShots = requiredShots().filter(function(s){ return !shotDone(s.id); }).length;
   if (noShots) missing.push(noShots + ' required photo' + (noShots > 1 ? 's' : ''));
   if (!signed('sig-builder')) missing.push('builder signature');
-  if (!(state.signer.name || '').trim()) missing.push('the owner\'s name');
+  if (!(state.signer.name || '').trim()) missing.push(state.signer.role === 'rep' ? 'your name, as the person signing' : 'the owner\'s name');
+  if (state.signer.role === 'rep') {
+    if (!(state.signer.ownerName || '').trim()) missing.push('the owner\'s name');
+    if (!(state.signer.rel || '').trim()) missing.push('your relationship to the owner');
+    if (!state.signer.auth) missing.push('the tick saying the owner authorised you in writing');
+  }
+  var cse = custSnagList().filter(function(s){ return !s.text.trim(); }).length;
+  if (cse) missing.push('what the snag is, on ' + cse + ' of your snags (or remove it)');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(copyEmail())) missing.push('an email for the customer copy');
   var noAck = ACKS.filter(function(a){ return !state.acks[a.id]; }).length;
   if (noAck) missing.push(noAck + ' customer confirmation' + (noAck > 1 ? 's' : ''));
@@ -3151,7 +3237,10 @@ function collect() {
     var ph = state.photos['snag-' + s.id] || {};
     return { text: s.text.trim(), owner: (s.owner || '').trim(), due: s.due || '', product: s.product || '', impact: s.impact || '',
              next: (s.next || '').trim(), restriction: s.impact === 'safety' ? (s.restriction || '').trim() : '', photo: ph.url || '' };
-  });
+  }).concat(custSnagList().filter(function(s){ return s.text.trim(); }).map(function(s){
+    var ph = state.photos['csnag-' + s.id] || {};
+    return { text: s.text.trim(), owner: 'Office team', due: '', product: '', impact: '', next: 'Added by the customer at handover', restriction: '', photo: ph.url || '', byCustomer: true };
+  }));
   var fails = Object.keys(state.checks).filter(function(k){ return state.checks[k] === 'fail'; });
   var failsOnly = fails.filter(function(k){ return !state.snags.some(function(s){ return s.specRef === 'c:' + k; }); });
   var key = $('f-product').value;
@@ -3169,6 +3258,8 @@ function collect() {
     order: $('f-order').value.trim(), product: allProductNames().join(', '), productKey: key,
     address: $('f-address').value.trim(), date: $('f-date').value,
     delivery: DELIVERY_LABEL[state.delivery] || '',
+    condition: condLine(),
+    equipment: equipLines(),
     spec: state.spec.lines.map(function(l){ return { text: (l.label ? l.label + ': ' : '') + l.value, v: l.v }; }),
     specSource: state.spec.source ? 'Estimate ' + state.spec.source.reference + (state.spec.source.issued ? ', issued ' + ukDate(state.spec.source.issued) : '') : 'Entered by the builder',
     builder: $('f-builder').value.trim(), notes: $('f-notes').value.trim(),
@@ -3267,7 +3358,8 @@ function makePDF(d) {
     y += lines.length * 5 + 2;
   }
   function checkLine(txt, verdict, yes) {
-    var lines = doc.splitTextToSize(txt, CW - 26);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+    var lines = doc.splitTextToSize(txt, CW - 34);
     var h = Math.max(lines.length * 4.6, 6);
     room(h + 3);
     var words = yes === 'spec' ? { pass: 'MATCHES', fail: 'MISSING OR WRONG' }
@@ -3315,6 +3407,7 @@ function makePDF(d) {
   pair('Builder or team', d.builder, 'Delivery method', d.delivery);
   pair('Email', d.email, 'Phone', d.phone);
   full('Install address', d.address);
+  if (d.condition !== 'New') full('Condition', d.condition);
   full('Payment', payLine());
   if (isTrailer()) full('Road approval', roadLine());
   y += 3;
@@ -3340,6 +3433,12 @@ function makePDF(d) {
   pair('Warranty starts', ukDate(d.warrantyStart), 'Cover', 'As set out in the warranty terms');
   pair('First check-in', ukDate(d.checkin), 'Photo and video consent', d.media === 'yes' ? 'Yes' : 'No');
   y += 2;
+
+  if (d.equipment.length) {
+    section('Equipment fitted');
+    d.equipment.forEach(function(l){ para(l); });
+    y += 3;
+  }
 
   section('Documents supplied');
   pair('Warranty', DOCS.warranty.title, 'Version', DOCS.warranty.version);
@@ -3382,9 +3481,9 @@ function makePDF(d) {
       doc.text(lines, PG.m + 7, y + 3.4);
       y += lines.length * 5;
       doc.setFontSize(8); doc.setTextColor.apply(doc, C.sub);
-      doc.text((IMPACT_LABEL[s.impact] || '-') + (s.product ? '    ' + s.product : '') + '    Owner: ' + (s.owner || '-') + '    Fix by: ' + (s.due ? ukDate(s.due) : 'no date'), PG.m + 7, y + 3);
+      doc.text(s.byCustomer ? 'Added by the customer' : (IMPACT_LABEL[s.impact] || '-') + (s.product ? '    ' + s.product : '') + '    Owner: ' + (s.owner || '-') + '    Fix by: ' + (s.due ? ukDate(s.due) : 'no date'), PG.m + 7, y + 3);
       y += 5;
-      if (s.next) { doc.text('Next action: ' + s.next, PG.m + 7, y + 3); y += 5; }
+      if (s.next && !s.byCustomer) { doc.text('Next action: ' + s.next, PG.m + 7, y + 3); y += 5; }
       if (s.restriction) { doc.setTextColor(179, 38, 30); doc.text('Restriction on use: ' + s.restriction, PG.m + 7, y + 3); doc.setTextColor.apply(doc, C.sub); y += 5; }
       y += 2;
     });
@@ -3406,7 +3505,7 @@ function makePDF(d) {
   if (d.notes) { section('Notes'); para(d.notes); y += 3; }
 
   /* contact sheet */
-  var sheet = shotsFor(d.productKey).concat([CUST_SHOT]).concat(cleanSnags().filter(function(x){ return x.id; }).map(snagShot)).filter(function(s){ return THUMBS[s.id] && shotDone(s.id) && state.photos[s.id].status !== 'skip'; });
+  var sheet = shotsFor(d.productKey).concat([CUST_SHOT]).concat(cleanSnags().filter(function(x){ return x.id; }).map(snagShot)).concat(extraShots()).filter(function(s){ return THUMBS[s.id] && shotDone(s.id) && state.photos[s.id].status !== 'skip'; });
   var skipped = shotsFor(d.productKey).filter(function(s){ return state.photos[s.id] && state.photos[s.id].status === 'skip'; });
   if (sheet.length || skipped.length) {
     page();
@@ -3457,7 +3556,7 @@ function makePDF(d) {
     if (when) { doc.setTextColor.apply(doc, C.fine); doc.text('Signed ' + when, x, top + sigH + 6 + wl.length * 3.6 + 1); }
   }
   slot(PG.m, 'Builder signature', d.builder || 'Thermal Living Limited, trading as Barrel Sauna UK', stamp(d.signedB), pads['sig-builder']);
-  slot(PG.m + half + 10, 'Owner signature', ((state.signer.name || '').trim() || d.name || 'Customer') + ' (Owner)', stamp(d.signedC), pads['sig-customer']);
+  slot(PG.m + half + 10, state.signer.role === 'rep' ? 'Signature for the owner' : 'Owner signature', ((state.signer.name || '').trim() || d.name || 'Customer') + ' (' + signerRole() + ')', stamp(d.signedC), pads['sig-customer']);
   y += sigH + 20;
   doc.setFontSize(8); doc.setTextColor.apply(doc, C.fine);
   doc.text('Reference ' + (d.order || 'not given'), PG.m, y);
@@ -3487,7 +3586,10 @@ function payload(d, event, pdfUrl, extra) {
     spec_check: d.spec.map(function(l){ return l.text + ': ' + (l.v === 'ok' ? 'Matches' : l.v === 'bad' ? 'Missing or wrong' : 'Not checked'); }).join(' | '),
     handover_date: d.date, handover_date_long: longDate(parseIso(d.date) || new Date()),
     handover_builder: d.builder, handover_status: d.status,
-    handover_snags: d.snags.length ? d.snags.map(function(s){ return s.text + ' (' + (IMPACT_LABEL[s.impact] || '-') + (s.product ? ', ' + s.product : '') + ', owner: ' + (s.owner || '-') + (s.next ? ', next: ' + s.next : '') + ', fix by: ' + (s.due || 'no date') + ')'; }).join(' | ') : 'None',
+    handover_snags: d.snags.length ? d.snags.map(function(s){ return s.byCustomer ? s.text + ' (added by the customer)' : s.text + ' (' + (IMPACT_LABEL[s.impact] || '-') + (s.product ? ', ' + s.product : '') + ', owner: ' + (s.owner || '-') + (s.next ? ', next: ' + s.next : '') + ', fix by: ' + (s.due || 'no date') + ')'; }).join(' | ') : 'None',
+    customer_snags: d.snags.filter(function(s){ return s.byCustomer; }).map(function(s){ return s.text; }).join(' | '),
+    product_condition: d.condition,
+    equipment_summary: d.equipment.join(' | '),
     safety_restriction: d.safety.length ? 'Yes' : 'No',
     handover_safety_restrictions: d.safety.map(function(s){ return s.restriction; }).join(' | '),
     site_summary: d.site.join(' | '),
@@ -3514,10 +3616,11 @@ function payload(d, event, pdfUrl, extra) {
     ack_warranty_received: !!state.acks.warranty, ack_aftercare_received: !!state.acks.aftercare,
     ack_warranty_terms_agreed: !!state.acks.agree, ack_care_responsibility: !!state.acks.care,
     ack_statutory_rights: !!state.acks.rights,
+    ack_unlisted_accepted: !!state.acks.unlisted,
     submitted_at: new Date().toISOString(),
     customer_comments: (state.signer.comments || '').trim(),
     customer_signer_name: (state.signer.name || '').trim(),
-    customer_signer_role: 'Owner',
+    customer_signer_role: signerRole(),
     signer_device: (navigator.userAgent || '').slice(0, 160),
     copy_email: copyEmail(),
     warranty_url: DOCS.warranty.url, aftercare_url: DOCS.aftercare.url,
@@ -3697,8 +3800,8 @@ document.addEventListener('visibilitychange', function(){
 
 /* Save and submit my side: lists exactly what is missing, or saves the builder's part to GHL and
    hands over to the customer. The full signed record still goes when the customer signs. */
-var CUST_ITEM = /cannot sign|walkthrough|own checks|answered No|understanding tick|owner's name|customer copy|customer confirmation|customer signature/;
-var JUMP = [[/customer name|order number|product detail|delivery method/, 'b-job'], [/site|base|positioned|unloaded|lift/, 'b-site'],
+var CUST_ITEM = /cannot sign|walkthrough|own checks|answered No|understanding tick|owner's name|customer copy|customer confirmation|customer signature|person signing|relationship to the owner|authorised you|your snags/;
+var JUMP = [[/make and model|serial/, 'b-checks'], [/customer name|order number|product detail|delivery method|agreed condition/, 'b-job'], [/site|base|positioned|unloaded|lift/, 'b-site'],
             [/specification/, 'b-spec'], [/build check|not tested/, 'b-checks'], [/snag/, 'b-snags'], [/photo/, 'b-photos'], [/builder signature/, 'b-sign']];
 /* Named readyMissing: an older builderMissing() further down (for the cannot-sign card) has the same name and was overriding this one */
 function readyMissing() { return validate().filter(function(m){ return !CUST_ITEM.test(m); }); }
@@ -3761,6 +3864,7 @@ $('btn-finish').addEventListener('click', function(){
   if (missing.length) { note.textContent = 'Still needed: ' + missing.join(', ') + '.'; note.style.display = 'block'; return; }
   note.style.display = 'none';
   state.finishRequested = true;
+  renderCustSnags();
   state.signedAt['sig-customer'] = new Date().toISOString();
   refresh(); save();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3798,8 +3902,11 @@ function builderMissing() {
   if (snagGap) missing.push('an owner, impact and any safety restriction on ' + snagGap + ' snag' + (snagGap > 1 ? 's' : ''));
   var noShots = requiredShots().filter(function(s){ return !shotDone(s.id); }).length;
   if (noShots) missing.push(noShots + ' required photo' + (noShots > 1 ? 's' : ''));
+  if (condMissing()) missing.push('the agreed condition');
+  equipMissing().forEach(function(m){ missing.push(m); });
   if (!signed('sig-builder')) missing.push('builder signature');
   if (!state.builderSubmit.reason) missing.push('why the customer cannot sign');
+  if (/absent|declined/i.test(state.builderSubmit.reason || '') && unsentPhotos()) missing.push(unsentPhotos() + ' photo' + (unsentPhotos() > 1 ? 's' : '') + ' still sending to GHL (the customer is emailed the links)');
   return missing;
 }
 function bStatus(msg, kind) {
@@ -3811,6 +3918,7 @@ function renderReason() {
   document.querySelectorAll('#nosign-reason button').forEach(function(b){
     b.className = state.builderSubmit.reason === b.dataset.reason ? 'on-pick' : '';
   });
+  $('nosign-48').style.display = /absent|declined/i.test(state.builderSubmit.reason || '') ? 'block' : 'none';
   $('nosign-note').value = state.builderSubmit.note || '';
 }
 $('nosign-reason').addEventListener('click', function(e){
@@ -3884,6 +3992,173 @@ $('btn-reset').addEventListener('click', function(e){
   window.location.href = window.location.pathname;
 });
 
+
+/* =========================================================
+   v23: CONDITION (warranty Schedule K: ex-display and pre-owned)
+   ========================================================= */
+var COND_LABEL = { 'new': 'New', exdisplay: 'Ex-display', preowned: 'Pre-owned' };
+function condMissing() { var c = state.condition || {}; return c.kind && c.kind !== 'new' && !(c.note || '').trim(); }
+function condLine() { var c = state.condition || {}; return !c.kind || c.kind === 'new' ? 'New' : COND_LABEL[c.kind] + ': ' + (c.note || '').trim(); }
+var COND_SHOT = { id: 'cond', label: 'The agreed condition', o: 'port', req: false };
+function renderCond() {
+  var c = state.condition || (state.condition = { kind: 'new', note: '' });
+  document.querySelectorAll('#cond button').forEach(function(b){ b.classList.toggle('on', b.dataset.cond === (c.kind || 'new')); });
+  var more = $('cond-more');
+  if (c.kind && c.kind !== 'new') {
+    SHOT_INDEX[COND_SHOT.id] = COND_SHOT;
+    if (!more.querySelector('textarea')) more.innerHTML = '<textarea class="input" id="cond-note" rows="2" style="margin-top:10px;" placeholder="The agreed condition, as listed on the statement of work (marks, wear, weathering)"></textarea>' +
+      '<div class="shots" style="grid-template-columns:minmax(0,220px); margin-top:12px;">' + tileHTML(COND_SHOT) + '</div>';
+    $('cond-note').value = c.note || '';
+  } else more.innerHTML = '';
+  var box = $('cond-cust');
+  if (c.kind && c.kind !== 'new') {
+    box.style.display = 'block';
+    box.innerHTML = '<p class="label">Sold as ' + (c.kind === 'exdisplay' ? 'ex-display' : 'pre-owned') + '</p><p class="prose" style="margin:0;">The condition we agreed: ' + esc((c.note || '').trim() || 'to be added by your builder') + '</p>';
+  } else { box.style.display = 'none'; box.innerHTML = ''; }
+}
+$('cond').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-cond]'); if (!b) return;
+  state.condition.kind = b.dataset.cond;
+  renderCond(); renderOwn(); refresh(); save();
+});
+$('cond-more').addEventListener('input', function(e){
+  if (e.target.id === 'cond-note') { state.condition.note = e.target.value; renderCondCust(); refresh(); save(); }
+});
+function renderCondCust() {
+  var c = state.condition || {}, box = $('cond-cust');
+  if (c.kind && c.kind !== 'new') box.innerHTML = '<p class="label">Sold as ' + (c.kind === 'exdisplay' ? 'ex-display' : 'pre-owned') + '</p><p class="prose" style="margin:0;">The condition we agreed: ' + esc((c.note || '').trim() || 'to be added by your builder') + '</p>';
+}
+
+/* =========================================================
+   v23: EQUIPMENT FITTED (warranty clause 16.3 and 29.1: serial numbers)
+   ========================================================= */
+function equipRows() {
+  var keys = [$('f-product').value].concat(state.extraProducts || []).filter(function(k){ return k && PRODUCTS[k]; });
+  var kinds = keys.map(function(k){ return PRODUCTS[k].kind; });
+  var o = state.opt || {}, ad = state.addons || {}, rows = [];
+  var has = function(){ for (var i = 0; i < arguments.length; i++) if (kinds.indexOf(arguments[i]) > -1) return true; return false; };
+  if (has('sauna', 'combo')) rows.push({ id: 'heater', l: o.heater === 'wood' ? 'Sauna stove' : o.heater === 'infrared' ? 'Infrared panels and controller' : o.heater === 'electric' || o.heater === 'hybrid' ? 'Sauna heater and control panel' : 'Sauna heater or stove' });
+  if (has('hut')) rows.push({ id: 'stove', l: 'Stove or heating' });
+  if (has('tub', 'combo')) rows.push({ id: 'spa', l: o.tubHeat === 'wood' ? 'Hot tub stove' : 'Hot tub control panel and heater' });
+  if (has('plunge') || ad.chiller) rows.push({ id: 'chiller', l: 'Chiller or heat pump' });
+  if (ad.solar) rows.push({ id: 'solar', l: 'Solar controller and battery' });
+  return rows;
+}
+function equipMissing() {
+  return equipRows().filter(function(r){ var e = state.equip[r.id] || {}; return !e.none && !(e.model || '').trim(); })
+    .map(function(r){ return 'make and model of the ' + r.l.toLowerCase(); });
+}
+function equipShot(r) { return { id: 'eq-' + r.id, label: 'Rating label: ' + r.l.toLowerCase(), o: 'port', req: false }; }
+function equipLines() {
+  return equipRows().map(function(r){
+    var e = state.equip[r.id] || {};
+    if (e.none) return r.l + ': not fitted';
+    return r.l + ': ' + ((e.model || '').trim() || 'not recorded') + ((e.serial || '').trim() ? ', serial ' + e.serial.trim() : ', serial not recorded');
+  });
+}
+function renderEquip() {
+  var rows = equipRows();
+  $('equip-card').style.display = rows.length ? 'block' : 'none';
+  rows.forEach(function(r){ var s = equipShot(r); SHOT_INDEX[s.id] = s; });
+  $('equip').innerHTML = rows.map(function(r){
+    var e = state.equip[r.id] || {};
+    return '<div class="snag" style="margin-bottom:12px;"><p class="label">' + esc(r.l) + '</p>' +
+      '<div class="opt2" style="grid-template-columns:1fr; margin-bottom:10px;"><button type="button" data-eqnone="' + r.id + '"' + (e.none ? ' class="on"' : '') + '>Not fitted on this job</button></div>' +
+      (e.none ? '' : '<div class="grid"><div class="field"><p class="label">Make and model</p><input class="input" type="text" data-eq="' + r.id + '" data-ek="model" value="' + esc(e.model || '') + '" placeholder="e.g. Harvia Cilindro PC90"></div>' +
+        '<div class="field"><p class="label">Serial number (if readable)</p><input class="input" type="text" data-eq="' + r.id + '" data-ek="serial" value="' + esc(e.serial || '') + '"></div></div>' +
+        '<div class="shots" style="grid-template-columns:minmax(0,220px);">' + tileHTML(equipShot(r)) + '</div>') +
+    '</div>';
+  }).join('');
+  var lines = equipLines().filter(function(l){ return !/: not fitted$/.test(l); });
+  $('equip-cust').innerHTML = lines.length ? '<p class="label" style="margin-top:18px;">Your equipment</p><ul class="out">' + lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '';
+}
+$('equip').addEventListener('input', function(e){
+  var t = e.target; if (!t.dataset.eq) return;
+  state.equip[t.dataset.eq] = state.equip[t.dataset.eq] || {};
+  state.equip[t.dataset.eq][t.dataset.ek] = t.value;
+  var lines = equipLines().filter(function(l){ return !/: not fitted$/.test(l); });
+  $('equip-cust').innerHTML = lines.length ? '<p class="label" style="margin-top:18px;">Your equipment</p><ul class="out">' + lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '';
+  refresh(); save();
+});
+$('equip').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-eqnone]'); if (!b) return;
+  var e2 = state.equip[b.dataset.eqnone] = state.equip[b.dataset.eqnone] || {};
+  e2.none = !e2.none;
+  renderEquip(); refresh(); save();
+});
+
+/* Photos that sit outside the main shot list: condition, rating labels, customer snags */
+function extraShots() {
+  var out = [];
+  if (state.condition && state.condition.kind && state.condition.kind !== 'new') out.push(COND_SHOT);
+  equipRows().forEach(function(r){ if (!(state.equip[r.id] || {}).none) out.push(equipShot(r)); });
+  custSnagList().forEach(function(s){ out.push(csnagShot(s)); });
+  return out;
+}
+
+/* =========================================================
+   v23: WHO SIGNS (warranty clause 10.1 and 10.2: the owner, or someone they authorise in writing)
+   ========================================================= */
+function signerRole() {
+  var sg = state.signer || {};
+  if (sg.role !== 'rep') return 'Owner';
+  return 'Authorised representative for ' + ((sg.ownerName || '').trim() || 'the owner') + ((sg.rel || '').trim() ? ', ' + sg.rel.trim() : '') + (sg.auth ? ', authorised in writing' : '');
+}
+function renderRole() {
+  var sg = state.signer;
+  document.querySelectorAll('#c-role button').forEach(function(b){ b.className = (sg.role || 'owner') === b.dataset.role ? 'on-pick' : ''; });
+  $('rep-box').style.display = sg.role === 'rep' ? 'block' : 'none';
+  $('c-owner').value = sg.ownerName || '';
+  $('c-rel').value = sg.rel || '';
+  $('c-auth').checked = !!sg.auth;
+  $('c-signed-as').textContent = sg.role === 'rep' ? 'Signed for the owner, with their written authority' : 'Signed by the owner';
+}
+$('c-role').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-role]'); if (!b || state.finishRequested) return;
+  var sg = state.signer;
+  if (b.dataset.role === 'rep' && sg.role !== 'rep') {
+    /* the name box filled itself with the customer on the order: that is the owner, not the person signing */
+    if ((sg.name || '').trim() && sg.name.trim() === $('f-name').value.trim()) { sg.ownerName = sg.ownerName || sg.name; sg.name = ''; $('c-signer').value = ''; }
+    if (!(sg.ownerName || '').trim()) sg.ownerName = $('f-name').value.trim();
+  }
+  if (b.dataset.role === 'owner' && sg.role === 'rep' && !(sg.name || '').trim()) { sg.name = sg.ownerName || $('f-name').value.trim(); $('c-signer').value = sg.name; }
+  sg.role = b.dataset.role;
+  renderRole(); refresh(); save();
+});
+$('c-owner').addEventListener('input', function(){ state.signer.ownerName = this.value; refresh(); save(); });
+$('c-rel').addEventListener('input', function(){ state.signer.rel = this.value; refresh(); save(); });
+$('c-auth').addEventListener('change', function(){ state.signer.auth = this.checked; refresh(); save(); });
+
+/* =========================================================
+   v23: SNAGS THE CUSTOMER ADDS (warranty clause 10.2)
+   ========================================================= */
+function custSnagList() { return state.custSnags || (state.custSnags = []); }
+function csnagShot(s) { var sh = { id: 'csnag-' + s.id, label: 'Photo of this snag', o: 'port', req: false }; SHOT_INDEX[sh.id] = sh; return sh; }
+function renderCustSnags() {
+  var locked = !!state.finishRequested;
+  $('csnags').innerHTML = custSnagList().map(function(s, i){
+    return '<div class="snag"><div class="snag__top"><input class="input" type="text" data-csnag="' + i + '" value="' + esc(s.text) + '" placeholder="What is wrong or missing"' + (locked ? ' disabled' : '') + '>' +
+      (locked ? '' : '<button class="snag__kill" type="button" data-ckill="' + i + '">&times;</button>') + '</div>' +
+      '<div class="shots" style="grid-template-columns:minmax(0,220px); margin-top:12px;">' + tileHTML(csnagShot(s)) + '</div></div>';
+  }).join('');
+  $('add-csnag').style.display = locked ? 'none' : 'inline-block';
+}
+$('add-csnag').addEventListener('click', function(){
+  custSnagList().push({ id: 'cs' + Date.now().toString(36), text: '' });
+  renderCustSnags(); save();
+  var ins = document.querySelectorAll('input[data-csnag]'); if (ins.length) ins[ins.length - 1].focus();
+});
+$('csnags').addEventListener('input', function(e){
+  var t = e.target; if (!t.dataset.csnag) return;
+  custSnagList()[+t.dataset.csnag].text = t.value; refresh(); save();
+});
+$('csnags').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-ckill]'); if (!b) return;
+  var gone = custSnagList().splice(+b.dataset.ckill, 1)[0];
+  if (gone && state.photos['csnag-' + gone.id]) { delete state.photos['csnag-' + gone.id]; dbDel('csnag-' + gone.id).catch(function(){}); delete THUMBS['csnag-' + gone.id]; }
+  renderCustSnags(); renderPhotoCount(); refresh(); save();
+});
+
 /* =========================================================
    BOOT
    ========================================================= */
@@ -3923,8 +4198,11 @@ var urlHadData = prefill();
 if (restored && !urlHadData) $('restore').classList.add('show');
 
 renderPopts();
+renderCond();
 renderChecks();
 renderWalkthrough();
+renderCustSnags();
+renderRole();
 renderDocs();
 renderAcks();
 renderSnags();
