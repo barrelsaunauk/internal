@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Handover Sign-Off | Barrel Sauna UK</title>
+<!-- v24: pass-the-phone re-checks the builder side; equipment stays editable after the lock -->
 <!-- v23: Millie's December 2026 warranty and handbook: documents, delivery methods, equipment, signer, customer snags, 48 hours -->
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -519,6 +520,7 @@ select.input {
 body.b-locked #b-job .card, body.b-locked #b-checks .card, body.b-locked #b-snags .card,
 body.b-locked #b-photos .card, body.b-locked #b-sign .card.sign-card { pointer-events: none; opacity: 0.6; }
 body.b-locked #b-sign .sign-card [data-clear] { display: none; }
+body.b-locked #b-checks #equip-card { pointer-events: auto; opacity: 1; }
 #lock-note { display: none; margin: 22px 0 0 0; }
 body.m-builder.b-locked #lock-note { display: flex; }
 
@@ -2144,7 +2146,10 @@ function setMode(m) {
 }
 $('tab-builder').addEventListener('click', function(){ setMode('builder'); });
 $('tab-customer').addEventListener('click', function(){ setMode('customer'); });
-$('go-customer').addEventListener('click', function(){ state.builderLocked = true; setMode('customer'); });
+$('go-customer').addEventListener('click', function(){
+  if (readyMissing().length) { refresh(); var bb = $('btn-bready'); if (bb) { bb.style.display = 'block'; bb.click(); } return; }
+  state.builderLocked = true; setMode('customer');
+});
 
 /* =========================================================
    PROGRESS + STEPPER
@@ -2208,7 +2213,7 @@ function refresh() {
   var wk = Object.keys(state.walkthrough);
   $('walk-count').textContent = wk.filter(function(k){ return state.walkthrough[k]; }).length + ' / ' + wk.length;
 
-  var bReady = builderDone() && (state.builderReady.sent || state.builderReady.local);
+  var bReady = builderDone() && (state.builderReady.sent || state.builderReady.local) && !readyMissing().length;
   $('handoff').style.display = bReady ? 'block' : 'none';
   renderBReady();
   var cSigned = signed('sig-customer');
@@ -3807,7 +3812,7 @@ var JUMP = [[/make and model|serial/, 'b-checks'], [/customer name|order number|
 function readyMissing() { return validate().filter(function(m){ return !CUST_ITEM.test(m); }); }
 function renderBReady() {
   var r = state.builderReady, box = $('bdone');
-  $('btn-bready').style.display = (r.sent || r.local) ? 'none' : 'block';
+  $('btn-bready').style.display = ((r.sent || r.local) && !readyMissing().length) ? 'none' : 'block';
   if (!(r.sent || r.local)) { box.className = 'bdone'; return; }
   box.className = 'bdone show' + (r.sent ? '' : ' wait');
   $('bdone-h').textContent = r.sent ? 'Your side is saved to GHL' : 'Your side is saved on this phone';
