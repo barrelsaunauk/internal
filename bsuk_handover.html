@@ -679,6 +679,9 @@ input[type="date"].input { min-height: 50px; line-height: 1.4; }
 /* photo refused by GHL */
 .shot.refused .shot__frame { border-color: #B3261E; border-style: solid; }
 .shot.refused .shot__st { color: #B3261E; font-weight: 700; }
+/* v26 customer-only (backlog) links */
+html.c-only .modes, html.c-only #c-checked > .card:first-of-type,
+html.c-only #c-walk > p.prose, html.c-only #walkthrough, html.c-only #walk-count { display: none !important; }
 </style>
 </head>
 <body class="m-builder">
@@ -1196,6 +1199,10 @@ var RELEASE_URL = 'https://ghl-mcp.njfeldmann44.workers.dev/handover/release-sta
 var JOB_URL = 'https://ghl-mcp.njfeldmann44.workers.dev/handover/job';
 /* Section 19: there is no shared key in this page any more. Each job's link carries its own code (t),
    made by the Worker for that one customer. Without it nothing can be sent. */
+/* v26: customer-only links (&c=1) for the backlog batch. Opens on the Customer tab, hides the Builder tab
+   and only asks for the customer's own items. Links without c=1 work exactly as before. */
+var CONLY = (function(){ try { return new URLSearchParams(window.location.search).get('c') === '1'; } catch (e) { return false; } })();
+if (CONLY) document.documentElement.classList.add('c-only');
 var UPLOAD_KEY = (function(){ try { return (new URLSearchParams(window.location.search).get('t') || '').trim(); } catch (e) { return ''; } })();
 
 /* Video limits. GHL takes up to 25MB per file; bigger clips are shrunk on the phone. */
@@ -2131,6 +2138,7 @@ function renderHero() {
    MODE
    ========================================================= */
 function setMode(m) {
+  if (CONLY) m = 'customer';
   mode = m;
   document.body.classList.remove('m-builder', 'm-customer');
   document.body.classList.add('m-' + m);
@@ -2176,7 +2184,7 @@ function stepList() {
   var cs = custDone();
   return [
     { id: 'c-checked', l: 'Checked', done: true },
-    { id: 'c-walk', l: 'Walk', done: allSet(state.walkthrough) && allSet(state.own) && understandDone() },
+    { id: 'c-walk', l: 'Walk', done: (CONLY || allSet(state.walkthrough)) && allSet(state.own) && understandDone() },
     { id: 'c-photos', l: 'Photos', done: !!state.media },
     { id: 'c-sign', l: 'Sign', done: custDone() },
     { id: 'c-review', l: 'Rating', done: cs && (state.testimonial.rating > 0 || !!state.testimonial.text.trim()) },
@@ -3189,6 +3197,10 @@ function prefill() {
    VALIDATE + COLLECT
    ========================================================= */
 function validate() {
+  var m = validateAll();
+  return CONLY ? m.filter(function(x){ return CUST_ITEM.test(x) && !/walkthrough/.test(x); }) : m;
+}
+function validateAll() {
   var missing = [];
   if (!$('f-name').value.trim()) missing.push('customer name');
   if (!$('f-order').value.trim()) missing.push('order number');
@@ -3590,7 +3602,8 @@ function payload(d, event, pdfUrl, extra) {
     electrical_outstanding: d.elecOutstanding ? 'Yes' : 'No',
     spec_check: d.spec.map(function(l){ return l.text + ': ' + (l.v === 'ok' ? 'Matches' : l.v === 'bad' ? 'Missing or wrong' : 'Not checked'); }).join(' | '),
     handover_date: d.date, handover_date_long: longDate(parseIso(d.date) || new Date()),
-    handover_builder: d.builder, handover_status: d.status,
+    handover_builder: CONLY ? 'Not recorded (backlog customer sign-off)' : d.builder, handover_status: d.status,
+    handover_mode: CONLY ? 'Customer sign-off only (backlog link)' : 'Full handover',
     handover_snags: d.snags.length ? d.snags.map(function(s){ return s.byCustomer ? s.text + ' (added by the customer)' : s.text + ' (' + (IMPACT_LABEL[s.impact] || '-') + (s.product ? ', ' + s.product : '') + ', owner: ' + (s.owner || '-') + (s.next ? ', next: ' + s.next : '') + ', fix by: ' + (s.due || 'no date') + ')'; }).join(' | ') : 'None',
     customer_snags: d.snags.filter(function(s){ return s.byCustomer; }).map(function(s){ return s.text; }).join(' | '),
     product_condition: d.condition,
@@ -3601,7 +3614,7 @@ function payload(d, event, pdfUrl, extra) {
     handover_snag_count: d.snags.length,
     handover_snag_next_due: d.snags.map(function(s){ return s.due; }).filter(Boolean).sort()[0] || '',
     handover_failed_checks: d.fails.length ? d.fails.join(' | ') : 'None',
-    handover_notes: d.notes, handover_pdf_filename: filename(d), handover_pdf_url: pdfUrl || '',
+    handover_notes: CONLY ? ('Customer sign-off only (backlog link). Builder part not completed on this form.' + (d.notes ? ' ' + d.notes : '')) : d.notes, handover_pdf_filename: filename(d), handover_pdf_url: pdfUrl || '',
     warranty_start: d.warrantyStart, warranty_start_long: longDate(parseIso(d.warrantyStart)),
     first_checkin_date: d.checkin, first_checkin_long: longDate(parseIso(d.checkin)),
     media_consent: d.media,
