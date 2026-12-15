@@ -1225,7 +1225,7 @@ var ACKS = [
   { id: 'warranty',  t: 'I have received the Master Product Warranty Agreement.' },
   { id: 'aftercare', t: 'I have received the Complete Owner\'s Aftercare Handbook.' },
   { id: 'agree',     t: 'I agree to the warranty terms, as far as they form part of my contract.' },
-  { id: 'unlisted',  t: 'I have checked my build against my statement of work or order confirmation. Anything visible that is not listed on this form is accepted, and a return visit for it is chargeable.' },
+  { id: 'unlisted',  t: 'I have checked my build against my invoice or order confirmation. Anything visible that is not listed on this form is accepted, and a return visit for it is chargeable.' },
   { id: 'care',      t: 'I understand that looking after my build and using it correctly remain my responsibility.' },
   { id: 'rights',    t: 'I understand that my statutory consumer rights are not affected.' }
 ];
@@ -1287,7 +1287,7 @@ function walkItems() {
     var kind = p.kind;
     if (kind === 'sauna' || kind === 'combo' || kind === 'hut') {
       var h = kind === 'hut' ? 'wood' : o.heater;
-      if (h === 'wood' || h === 'hybrid') { add('Lighting, running and putting out the stove safely', '&#128293;', { lock: 1 }); add('Fire safety, clearances and keeping the flue clear', '&#129519;'); woodFired = true; }
+      if (h === 'wood' || h === 'hybrid') { add('How to light, use and safely put out the wood burner', '&#128293;', { lock: 1 }); add('Fire safety, clearances and keeping the flue clear', '&#129519;'); woodFired = true; }
       if (h === 'electric' || h === 'hybrid') add('Heater controls and settings', '&#127899;&#65039;', { power: 1, lock: 1 });
       if (h === 'infrared') add('Infrared controls and session settings', '&#127899;&#65039;', { power: 1, lock: 1 });
       if (!h) add('Heater or stove: how to use it safely', '&#128293;', { lock: 1 });
@@ -1366,8 +1366,8 @@ function ownItems() {
     if (kind === 'shower') add('The shower is fitted firmly and drains away');
   });
   if (keys.length) {
-    add('The colour and finish match my statement of work or order confirmation');
-    add('It matches my statement of work or order confirmation');
+    add('The colour and finish match my invoice or order confirmation');
+    add('The size and layout match my invoice or order confirmation');
     add('Everything on my order is here, nothing is missing');
     add('I can see no damage');
   }
