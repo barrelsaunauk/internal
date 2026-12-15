@@ -19,7 +19,7 @@
   <p><a id="go" href="bsuk_handover.html">Tap here if it does not open</a></p>
 </div>
 <script>
-// Short handover link: h?j=<contactId>.<job code>&b=<builder>
+// Short handover link: handover?j=<contactId>.<job code>&b=<builder>&c=1 (c=1: customer-only)
 // Splits j and passes the builder on to the full handover form.
 (function () {
   var p = new URLSearchParams(window.location.search);
@@ -34,6 +34,7 @@
   out.set('t', j.slice(dot + 1));
   var b = (p.get('b') || '').trim();
   if (b) out.set('builder', b);
+  if (p.get('c') === '1') out.set('c', '1'); // customer-only link for the backlog batch
   out.set('v', Date.now().toString(36)); // fresh address so a phone never shows an old cached form
   var url = 'bsuk_handover.html?' + out.toString();
   document.getElementById('go').href = url;
