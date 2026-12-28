@@ -1183,7 +1183,7 @@ html.c-only #c-walk > p.prose, html.c-only #walkthrough, html.c-only #walk-count
 /* =========================================================
    CONFIG
    ========================================================= */
-var WEBHOOK_URL = 'https://ghl-mcp.njfeldmann44.workers.dev/handover/record';
+var WEBHOOK_URL = 'https://thermal-living-ghl-bridge.barrelsaunauk.workers.dev/handover/record';
 var LOGO_URL = 'https://assets.cdn.filesafe.space/J378Bt0d7JvG2rXks3zo/media/6a159cbca7ceea4e5718f77f.png';
 var SAVE_KEY = 'bsuk_handover_draft_v4';
 var DB_NAME = 'bsuk_handover_media_v4';
@@ -1192,11 +1192,11 @@ var DB_NAME = 'bsuk_handover_media_v4';
    on the phone and send automatically the next time the page opens with these set.
    The server receives multipart fields: key, contactId, name, order, email, phone,
    folder, shot, label, file. It answers JSON { ok: true, url: '...' }. */
-var UPLOAD_URL = 'https://ghl-mcp.njfeldmann44.workers.dev/handover/upload';
+var UPLOAD_URL = 'https://thermal-living-ghl-bridge.barrelsaunauk.workers.dev/handover/upload';
 /* Payment gate (section 4). The Worker decides; the page only asks. */
-var RELEASE_URL = 'https://ghl-mcp.njfeldmann44.workers.dev/handover/release-status';
+var RELEASE_URL = 'https://thermal-living-ghl-bridge.barrelsaunauk.workers.dev/handover/release-status';
 /* Job details from the contact id alone (section 5) */
-var JOB_URL = 'https://ghl-mcp.njfeldmann44.workers.dev/handover/job';
+var JOB_URL = 'https://thermal-living-ghl-bridge.barrelsaunauk.workers.dev/handover/job';
 /* Section 19: there is no shared key in this page any more. Each job's link carries its own code (t),
    made by the Worker for that one customer. Without it nothing can be sent. */
 /* v26: customer-only links (&c=1) for the backlog batch. Opens on the Customer tab, hides the Builder tab
